@@ -28,9 +28,9 @@ export const SITE = {
 export const VERSIONS = {
   lib: '1.9.451',
   libDate: '2026-11-28',
-  gem: '1.9.456.0',
+  gem: '1.9.457.0',
   gemDate: '2026-11-30',
-  py: '1.9.456.0',
+  py: '1.9.457.0',
   pyDate: '2026-11-30',
   toml: '0.3.33',
   tomlDate: '2026-11-23',
