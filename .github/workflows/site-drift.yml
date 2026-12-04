@@ -44,6 +44,8 @@ jobs:
           reg_npm()   { npm view "$1" version; }
           npm_date()  { npm view "$1" time --json | python3 -c "import json,sys; print(json.load(sys.stdin)['$2'][:10])"; }
           reg_crates(){ curl -s -A "site-drift" "https://crates.io/api/v1/crates/$1" | python3 -c "import json,sys; print(json.load(sys.stdin)['crate']['max_stable_version'])"; }
+          reg_engine(){ curl -s -A "site-drift" "https://api.github.com/repos/leptris/teptris/releases/latest" | python3 -c "import json,sys; print(json.load(sys.stdin)['tag_name'].lstrip('v'))"; }
+          engine_date(){ curl -s -A "site-drift" "https://api.github.com/repos/leptris/teptris/releases/latest" | python3 -c "import json,sys; print(json.load(sys.stdin)['published_at'][:10])"; }
           crates_date(){ curl -s -A "site-drift" "https://crates.io/api/v1/crates/$1" | python3 -c "import json,sys; print(json.load(sys.stdin)['crate']['updated_at'][:10])"; }
           {
             echo "stale<<DRIFT"
@@ -58,6 +60,7 @@ jobs:
             check "teptris py"         "$(site tomlPy)"   "$(reg_pypi teptris)"
             check "teptris ts (npm)"   "$(site tomlJs)"   "$(reg_npm teptris)"
             check "teptris rs (crates)" "$(site tomlRs)"  "$(reg_crates teptris)"
+            check "teptris engine (release)" "$(site toml)" "$(reg_engine)"
             echo "DRIFT"
           } > drift.txt
           cat drift.txt
@@ -93,6 +96,11 @@ jobs:
           tp = get("https://pypi.org/pypi/teptris/json")
           tpy = tp["info"]["version"]
           tpy_date = sorted(f["upload_time"][:10] for f in tp["releases"][tpy])[-1]
+          eng = json.load(urllib.request.urlopen(urllib.request.Request(
+              "https://api.github.com/repos/leptris/teptris/releases/latest",
+              headers={"User-Agent": "site-drift"}), timeout=30))
+          eng_ver = eng["tag_name"].lstrip("v")
+          eng_date = eng["published_at"][:10]
           tjs = sh("npm", "view", "teptris", "version")
           tjs_date = json.loads(sh("npm", "view", "teptris", "time", "--json"))[tjs][:10]
           tc = get("https://crates.io/api/v1/crates/teptris")["crate"]
@@ -102,6 +110,7 @@ jobs:
               "gem": (gem, gem_date), "py": (py, py_date),
               "tomlRuby": (tg, tg_date), "tomlPy": (tpy, tpy_date),
               "tomlJs": (tjs, tjs_date), "tomlRs": (trs, trs_date),
+              "toml": (eng_ver, eng_date),
           }
           src = open("src/data/site.ts").read()
           for key, (ver, date) in updates.items():
