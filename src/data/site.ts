@@ -42,11 +42,11 @@ export const VERSIONS = {
   tomlJsDate: '2026-12-04',
   tomlRs: '0.3.35',
   tomlRsDate: '2026-12-04',
-  yaml: '0.6.105',
+  yaml: '0.6.106',
   yamlDate: '2026-11-27',
-  yamlRuby: '0.6.105.0',
+  yamlRuby: '0.6.106.0',
   yamlRubyDate: '2026-11-27',
-  yamlPy: '0.6.105.0',
+  yamlPy: '0.6.106.0',
   yamlPyDate: '2026-11-27',
 } as const;
 
