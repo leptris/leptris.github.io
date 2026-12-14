@@ -1,4 +1,5 @@
 id: leptris
+siteId: leptris-org
 name: Leptris
 base: https://www.leptris.org
 contentDir: src/content/blog
