@@ -1,15 +1,18 @@
 {
   "schema_version": 1,
-  "id": "html-c-2026-09-12",
+  "id": "html-c-2026-12-14",
   "language": "c",
-  "subject": { "name": "libleptris", "version": "1.9.143-dev (main eea85cf)" },
+  "subject": {
+    "name": "libleptris",
+    "version": "1.9.469-dev (main 9d6d2df6)"
+  },
   "harness": {
-    "label": "bench_html_parse.c vs nokogiri_html_parse.rb — byte-identical generated pages, best-of-9 MB/s",
+    "label": "WHATWG HTML parse — bench_html_parse vs nokogiri (in-process libxml2), byte-identical pages",
     "url": "https://github.com/leptris/leptris/tree/main/benchmarks/html"
   },
   "machine": "Apple M1 Max, macOS 14.1.1, arm64",
-  "date": "2026-09-12",
-  "stat": "best of 9",
+  "date": "2026-12-14",
+  "stat": "best of 9 (nokogiri verified via process CPU time)",
   "results": [
     {
       "tech": "html",
@@ -17,12 +20,12 @@
       "operation_label": "WHATWG parse — realistic 450 KB page",
       "competitor": "nokogiri",
       "competitor_version": "1.19.4 (in-process libxml2 HTML)",
-      "leptris_value": 13998,
-      "competitor_value": 14748,
+      "leptris_value": 11640,
+      "competitor_value": 15475,
       "unit": "µs",
-      "ratio": 1.05,
-      "status": "parity",
-      "note": "the conformant WHATWG tree builder at libxml2's HTML-parser throughput: full adoption-agency/script-data machinery costs nothing measurable on realistic pages"
+      "ratio": 1.33,
+      "status": "win",
+      "note": "was published parity (1.05x); arena-span sizing and tag-id walks moved it to a 1.33x win"
     },
     {
       "tech": "html",
@@ -30,10 +33,10 @@
       "operation_label": "WHATWG parse — entity-laden 1.3 MB page",
       "competitor": "nokogiri",
       "competitor_version": "1.19.4 (in-process libxml2 HTML)",
-      "leptris_value": 44034,
-      "competitor_value": 43953,
+      "leptris_value": 46311,
+      "competitor_value": 49045,
       "unit": "µs",
-      "ratio": 1.0,
+      "ratio": 1.06,
       "status": "parity"
     }
   ]

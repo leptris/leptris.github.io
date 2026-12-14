@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "id": "xml-c-lanes-2026-09-12",
+  "id": "xml-c-lanes-2026-12-14",
   "language": "c",
   "subject": {
     "name": "libleptris",
-    "version": "1.9.143-dev (main eea85cf)"
+    "version": "1.9.469-dev (main 9d6d2df6)"
   },
   "harness": {
     "label": "DOM / SAX / XPath lane benches (bench_dom_*, bench_sax_*, bench_xpath_*)",
     "url": "https://github.com/leptris/leptris/tree/main/benchmarks"
   },
   "machine": "Apple M1 Max, macOS 14.1.1, arm64",
-  "date": "2026-09-12",
-  "stat": "mean of 1000 (Release + LTO)",
+  "date": "2026-12-14",
+  "stat": "CPU time, 20k iterations (Release + LTO)",
   "results": [
     {
       "tech": "xml",
@@ -20,10 +20,10 @@
       "operation_label": "DOM parse (~10 KB medium doc)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 7.43,
-      "competitor_value": 42.38,
+      "leptris_value": 8.54,
+      "competitor_value": 53.22,
       "unit": "µs",
-      "ratio": 5.7,
+      "ratio": 6.23,
       "status": "win"
     },
     {
@@ -32,12 +32,12 @@
       "operation_label": "Tree traversal (full walk)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 2.19,
-      "competitor_value": 1.11,
+      "leptris_value": 1.07,
+      "competitor_value": 0.93,
       "unit": "µs",
-      "ratio": 0.51,
-      "status": "loss",
-      "note": "libxml2's next/prev pointers are bare struct hops; the arena layout pays a small toll per step"
+      "ratio": 0.87,
+      "status": "parity",
+      "note": "was the published 0.51x loss (bare struct hops vs the arena layout); the unified +12 edge walk closed it to parity"
     },
     {
       "tech": "xml",
@@ -45,11 +45,11 @@
       "operation_label": "Attribute access (100×)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 2.92,
-      "competitor_value": 3.24,
+      "leptris_value": 0.98,
+      "competitor_value": 3.12,
       "unit": "µs",
-      "ratio": 1.11,
-      "status": "parity"
+      "ratio": 3.18,
+      "status": "win"
     },
     {
       "tech": "xml",
@@ -57,10 +57,10 @@
       "operation_label": "Text extraction (100×)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 1.13,
-      "competitor_value": 7.82,
+      "leptris_value": 0.83,
+      "competitor_value": 7.16,
       "unit": "µs",
-      "ratio": 6.92,
+      "ratio": 8.63,
       "status": "win"
     },
     {
@@ -69,10 +69,10 @@
       "operation_label": "SAX parse — small (~1 KB)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 3.37,
-      "competitor_value": 6.75,
+      "leptris_value": 1.84,
+      "competitor_value": 7.29,
       "unit": "µs",
-      "ratio": 2.0,
+      "ratio": 3.96,
       "status": "win"
     },
     {
@@ -81,11 +81,12 @@
       "operation_label": "SAX parse — medium (~5 KB)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 14.38,
-      "competitor_value": 16.0,
+      "leptris_value": 7.23,
+      "competitor_value": 18.13,
       "unit": "µs",
-      "ratio": 1.11,
-      "status": "parity"
+      "ratio": 2.51,
+      "status": "win",
+      "note": "was published parity; the one-shot SAX path took it to a 2.5x win"
     },
     {
       "tech": "xpath",
@@ -93,10 +94,10 @@
       "operation_label": "XPath //book",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 0.75,
-      "competitor_value": 4.43,
+      "leptris_value": 0.53,
+      "competitor_value": 4.86,
       "unit": "µs",
-      "ratio": 5.91,
+      "ratio": 9.17,
       "status": "win"
     },
     {
@@ -105,10 +106,10 @@
       "operation_label": "XPath //book[@id='101']",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 0.73,
-      "competitor_value": 14.67,
+      "leptris_value": 0.48,
+      "competitor_value": 19.83,
       "unit": "µs",
-      "ratio": 20.1,
+      "ratio": 41.31,
       "status": "win"
     },
     {
@@ -117,10 +118,10 @@
       "operation_label": "XPath count(//book)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 0.71,
-      "competitor_value": 4.5,
+      "leptris_value": 0.49,
+      "competitor_value": 3.5,
       "unit": "µs",
-      "ratio": 6.34,
+      "ratio": 7.14,
       "status": "win"
     },
     {
@@ -129,10 +130,10 @@
       "operation_label": "XPath complex query",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 2.53,
-      "competitor_value": 16.02,
+      "leptris_value": 2.46,
+      "competitor_value": 17.38,
       "unit": "µs",
-      "ratio": 6.33,
+      "ratio": 7.07,
       "status": "win"
     },
     {
@@ -141,10 +142,10 @@
       "operation_label": "XPath //book | //magazine",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 1.12,
-      "competitor_value": 4.18,
+      "leptris_value": 0.64,
+      "competitor_value": 4.37,
       "unit": "µs",
-      "ratio": 3.73,
+      "ratio": 6.83,
       "status": "win"
     }
   ]
