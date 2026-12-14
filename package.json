@@ -3,10 +3,11 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Public site for leptris \u2014 the XML parser with hard memory bounds (libleptris C99 core, Ruby and Python bindings).",
+  "description": "Public site for leptris — the XML parser with hard memory bounds (libleptris C99 core, Ruby and Python bindings).",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/emit-newsml.mjs",
+    "check:conformance": "node scripts/site-conformance-check.mjs",
     "preview": "astro preview",
     "check": "astro check",
     "lint": "eslint .",
@@ -15,6 +16,7 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^7.0.7",
+    "@astrojs/sitemap": "^3.7.8",
     "@astrojs/vue": "^7.0.2",
     "@fontsource-variable/fraunces": "^5.2.8",
     "@fontsource/ibm-plex-mono": "^5.2.5",

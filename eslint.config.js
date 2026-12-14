@@ -26,7 +26,15 @@ export default tseslint.config(
     // the maintenance scripts run under Node, not the browser
     files: ['scripts/**/*.mjs'],
     languageOptions: {
-      globals: { console: 'readonly' },
+      globals: {
+        console: 'readonly',
+        process: 'readonly',
+        URL: 'readonly',
+        fetch: 'readonly',
+        AbortController: 'readonly',
+        setTimeout: 'readonly',
+        clearTimeout: 'readonly',
+      },
     },
   },
 );
