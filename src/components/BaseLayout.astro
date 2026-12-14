@@ -16,6 +16,7 @@ const {
   ogImage = '/logo-leptris_icon-light.png',
 } = Astro.props;
 
+const is404 = Astro.url.pathname === '/404' || Astro.url.pathname === '/404/';
 const canonical = new URL(Astro.url.pathname, SITE.url);
 const ogImageURL = new URL(ogImage, SITE.url);
 ---
@@ -27,7 +28,7 @@ const ogImageURL = new URL(ogImage, SITE.url);
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {!is404 && <link rel="canonical" href={canonical} />}
 
     <link rel="icon" type="image/svg+xml" href="/favicon-light.svg?v=20260823b" data-favicon="svg" />
     <link rel="icon" type="image/png" sizes="96x96" href="/favicon-light-96x96.png?v=20260823b" data-favicon="png" />

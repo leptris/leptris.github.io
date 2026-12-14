@@ -1,6 +1,8 @@
 ---
 import Logo from './Logo.astro';
 import { SITE, VERSIONS } from '~/data/site';
+
+const year = new Date().getFullYear();
 ---
 
 <footer class="footer">
@@ -17,5 +19,16 @@ import { SITE, VERSIONS } from '~/data/site';
     <a href={SITE.githubC}>github.com/leptris/leptris</a>
     <span class="sep">❧</span>
     <span class="formerly">formerly taurus</span>
+  </div>
+  <div class="wrap foot-meta">
+    <span>An open source project of <a href="https://www.ribose.com">Ribose</a></span>
+    <span class="sep">❧</span>
+    <span>&copy; {year} Ribose</span>
+    <span class="sep">❧</span>
+    <span>Content licensed under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span>
+    <span class="sep">❧</span>
+    <a href="/privacy/">Privacy</a>
+    <span class="sep">❧</span>
+    <a href="/terms/">Terms</a>
   </div>
 </footer>
