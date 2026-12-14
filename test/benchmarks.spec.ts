@@ -168,8 +168,9 @@ describe('matrix derivation', () => {
     const { cellFor } = await import('../src/data/benchmarks');
     const cell = cellFor('xml', 'c', 'pugixml');
     expect(cell).toBeDefined();
-    // attr-heavy parse is the worst standing vs pugixml
-    expect(cell!.result.operation).toBe('dom-parse-attr-heavy-5k');
+    // the shape-fair attrparse row (xml-c-pugixml-writes, 0.69x) is the
+    // weakest standing vs pugixml
+    expect(cell!.result.operation).toBe('attrparse-shape-rows-bench-parse-ab');
   });
 
   it('frontier() surfaces every loss with provenance', async () => {
