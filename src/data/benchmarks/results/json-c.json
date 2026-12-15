@@ -1,17 +1,17 @@
 {
  "schema_version": 1,
- "id": "json-c-2026-11-09",
+ "id": "json-c-2026-12-15",
  "language": "c",
  "subject": {
   "name": "yeptris",
-  "version": "0.6.60 (main 6fed677)"
+  "version": "0.6.114 (main 2aad83da)"
  },
  "harness": {
   "label": "bench_matrix — same corpus both engines, same run; h2h rows: interleaved head-to-head, median of rounds; simdjson parses a pre-built padded string (calibrated, #420)",
   "url": "https://github.com/leptris/yeptris/tree/main/benchmarks/matrix"
  },
  "machine": "GitHub Actions ubuntu-latest, x86_64 (AVX2)",
- "date": "2026-11-09",
+ "date": "2026-12-15",
  "stat": "min-of-iters; h2h rows: interleaved, median of rounds",
  "results": [
   {
@@ -20,10 +20,10 @@
    "operation_label": "Parse DOM — flow-json",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 182.77,
-   "competitor_value": 31.36,
+   "leptris_value": 256.0,
+   "competitor_value": 44.5,
    "unit": "MB/s",
-   "ratio": 5.83,
+   "ratio": 5.75,
    "status": "win"
   },
   {
@@ -32,10 +32,10 @@
    "operation_label": "Parse pull — flow-json",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 49.98,
-   "competitor_value": 31.36,
+   "leptris_value": 68.48,
+   "competitor_value": 44.5,
    "unit": "MB/s",
-   "ratio": 1.59,
+   "ratio": 1.54,
    "status": "win"
   },
   {
@@ -44,11 +44,12 @@
    "operation_label": "Parse recorder — flow-json",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 39.23,
-   "competitor_value": 31.36,
+   "leptris_value": 44.08,
+   "competitor_value": 44.5,
    "unit": "MB/s",
-   "ratio": 1.25,
-   "status": "win"
+   "ratio": 0.99,
+   "status": "loss",
+   "note": "the recorder lane rides the general engine route (the fused walk serves the DOM lane); the sub-parity recorder read is tracked in benchmarks/PERF-LEDGER.md."
   },
   {
    "tech": "json",
@@ -56,10 +57,10 @@
    "operation_label": "Emit — flow-json",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 159.54,
-   "competitor_value": 31.36,
+   "leptris_value": 516.94,
+   "competitor_value": 44.5,
    "unit": "MB/s",
-   "ratio": 5.09,
+   "ratio": 11.62,
    "status": "win"
   },
   {
@@ -68,10 +69,10 @@
    "operation_label": "Parse DOM — flow-single",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 351.03,
-   "competitor_value": 33.22,
+   "leptris_value": 340.45,
+   "competitor_value": 46.08,
    "unit": "MB/s",
-   "ratio": 10.57,
+   "ratio": 7.39,
    "status": "win"
   },
   {
@@ -80,10 +81,10 @@
    "operation_label": "Parse pull — flow-single",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 77.9,
-   "competitor_value": 33.22,
+   "leptris_value": 127.18,
+   "competitor_value": 46.08,
    "unit": "MB/s",
-   "ratio": 2.34,
+   "ratio": 2.76,
    "status": "win"
   },
   {
@@ -92,10 +93,10 @@
    "operation_label": "Parse recorder — flow-single",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 55.29,
-   "competitor_value": 33.22,
+   "leptris_value": 63.97,
+   "competitor_value": 46.08,
    "unit": "MB/s",
-   "ratio": 1.66,
+   "ratio": 1.39,
    "status": "win"
   },
   {
@@ -104,10 +105,10 @@
    "operation_label": "Emit — flow-single",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 161.28,
-   "competitor_value": 33.22,
+   "leptris_value": 516.36,
+   "competitor_value": 46.08,
    "unit": "MB/s",
-   "ratio": 4.85,
+   "ratio": 11.21,
    "status": "win"
   },
   {
@@ -116,10 +117,10 @@
    "operation_label": "Parse DOM — json-doc",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 285.62,
-   "competitor_value": 29.51,
+   "leptris_value": 270.85,
+   "competitor_value": 42.63,
    "unit": "MB/s",
-   "ratio": 9.68,
+   "ratio": 6.35,
    "status": "win"
   },
   {
@@ -128,10 +129,10 @@
    "operation_label": "Parse pull — json-doc",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 53.08,
-   "competitor_value": 29.51,
+   "leptris_value": 77.8,
+   "competitor_value": 42.63,
    "unit": "MB/s",
-   "ratio": 1.8,
+   "ratio": 1.83,
    "status": "win"
   },
   {
@@ -140,10 +141,10 @@
    "operation_label": "Parse recorder — json-doc",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 40.71,
-   "competitor_value": 29.51,
+   "leptris_value": 47.43,
+   "competitor_value": 42.63,
    "unit": "MB/s",
-   "ratio": 1.38,
+   "ratio": 1.11,
    "status": "win"
   },
   {
@@ -152,10 +153,10 @@
    "operation_label": "Emit — json-doc",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 325.28,
-   "competitor_value": 29.51,
+   "leptris_value": 1409.7,
+   "competitor_value": 42.63,
    "unit": "MB/s",
-   "ratio": 11.02,
+   "ratio": 33.07,
    "status": "win"
   },
   {
@@ -164,10 +165,10 @@
    "operation_label": "Parse DOM — json-users",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 282.62,
-   "competitor_value": 31.92,
+   "leptris_value": 281.62,
+   "competitor_value": 42.81,
    "unit": "MB/s",
-   "ratio": 8.85,
+   "ratio": 6.58,
    "status": "win"
   },
   {
@@ -176,10 +177,10 @@
    "operation_label": "Parse pull — json-users",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 65.16,
-   "competitor_value": 31.92,
+   "leptris_value": 95.99,
+   "competitor_value": 42.81,
    "unit": "MB/s",
-   "ratio": 2.04,
+   "ratio": 2.24,
    "status": "win"
   },
   {
@@ -188,10 +189,10 @@
    "operation_label": "Parse recorder — json-users",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 43.32,
-   "competitor_value": 31.92,
+   "leptris_value": 49.81,
+   "competitor_value": 42.81,
    "unit": "MB/s",
-   "ratio": 1.36,
+   "ratio": 1.16,
    "status": "win"
   },
   {
@@ -200,10 +201,10 @@
    "operation_label": "Emit — json-users",
    "competitor": "libyaml",
    "competitor_version": "0.2.5 (90a56d4)",
-   "leptris_value": 197.41,
-   "competitor_value": 31.92,
+   "leptris_value": 756.4,
+   "competitor_value": 42.81,
    "unit": "MB/s",
-   "ratio": 6.18,
+   "ratio": 17.67,
    "status": "win"
   },
   {
@@ -212,9 +213,9 @@
    "operation_label": "Head-to-head DOM — flow-json",
    "competitor": "ryml",
    "competitor_version": "0.16.0 (f8ac8dd)",
-   "leptris_value": 183.0,
+   "leptris_value": 254.64,
    "unit": "MB/s",
-   "ratio": 5.39,
+   "ratio": 7.16,
    "status": "win"
   },
   {
@@ -223,9 +224,9 @@
    "operation_label": "Head-to-head DOM — flow-single",
    "competitor": "ryml",
    "competitor_version": "0.16.0 (f8ac8dd)",
-   "leptris_value": 351.08,
+   "leptris_value": 342.71,
    "unit": "MB/s",
-   "ratio": 3.45,
+   "ratio": 3.02,
    "status": "win"
   },
   {
@@ -234,9 +235,9 @@
    "operation_label": "Head-to-head DOM — json-doc",
    "competitor": "ryml",
    "competitor_version": "0.16.0 (f8ac8dd)",
-   "leptris_value": 281.91,
+   "leptris_value": 269.99,
    "unit": "MB/s",
-   "ratio": 8.54,
+   "ratio": 7.54,
    "status": "win"
   },
   {
@@ -245,9 +246,9 @@
    "operation_label": "Head-to-head DOM — json-users",
    "competitor": "ryml",
    "competitor_version": "0.16.0 (f8ac8dd)",
-   "leptris_value": 277.0,
+   "leptris_value": 281.09,
    "unit": "MB/s",
-   "ratio": 5.34,
+   "ratio": 4.77,
    "status": "win"
   },
   {
@@ -256,10 +257,10 @@
    "operation_label": "Head-to-head parse — json-doc via DOM construction",
    "competitor": "simdjson",
    "competitor_version": "3.13.0 (3839ac6)",
-   "leptris_value": 801.22,
+   "leptris_value": 472.72,
    "unit": "MB/s",
-   "ratio": 1.04,
-   "status": "win",
+   "ratio": 0.59,
+   "status": "loss",
    "note": "simdjson parses a pre-built padded string into its DOM; the raw-pointer overload's realloc_if_needed input copy is NOT in its timed loop (the harness was calibrated to match, #420). yeptris parse_json builds the full node tree."
   },
   {
@@ -268,10 +269,10 @@
    "operation_label": "Head-to-head parse — json-doc via the packed record tape",
    "competitor": "simdjson",
    "competitor_version": "3.13.0 (3839ac6)",
-   "leptris_value": 868.36,
+   "leptris_value": 581.34,
    "unit": "MB/s",
-   "ratio": 1.13,
-   "status": "win"
+   "ratio": 0.72,
+   "status": "loss"
   },
   {
    "tech": "json",
@@ -279,10 +280,10 @@
    "operation_label": "Head-to-head parse — json-doc via the lenient tape (deferred number grammar)",
    "competitor": "simdjson",
    "competitor_version": "3.13.0 (3839ac6)",
-   "leptris_value": 780.66,
+   "leptris_value": 464.49,
    "unit": "MB/s",
-   "ratio": 1.02,
-   "status": "win",
+   "ratio": 0.57,
+   "status": "loss",
    "note": "the lenient route defers number typing (the consumer settles kinds), so its contract is cheaper than RFC 8259 validation; the row is the bulk-drain ceiling, the strict rows above are the honest strict reads."
   },
   {
@@ -291,9 +292,9 @@
    "operation_label": "Head-to-head parse — json-users via DOM construction",
    "competitor": "simdjson",
    "competitor_version": "3.13.0 (3839ac6)",
-   "leptris_value": 651.96,
+   "leptris_value": 623.32,
    "unit": "MB/s",
-   "ratio": 0.7,
+   "ratio": 0.59,
    "status": "loss",
    "note": "simdjson parses a pre-built padded string into its DOM; the raw-pointer overload's realloc_if_needed input copy is NOT in its timed loop (the harness was calibrated to match, #420). yeptris parse_json builds the full node tree."
   },
@@ -303,9 +304,9 @@
    "operation_label": "Head-to-head parse — json-users via the packed record tape",
    "competitor": "simdjson",
    "competitor_version": "3.13.0 (3839ac6)",
-   "leptris_value": 656.43,
+   "leptris_value": 583.55,
    "unit": "MB/s",
-   "ratio": 0.71,
+   "ratio": 0.56,
    "status": "loss"
   },
   {
@@ -314,9 +315,9 @@
    "operation_label": "Head-to-head parse — json-users via the lenient tape (deferred number grammar)",
    "competitor": "simdjson",
    "competitor_version": "3.13.0 (3839ac6)",
-   "leptris_value": 632.43,
+   "leptris_value": 618.18,
    "unit": "MB/s",
-   "ratio": 0.68,
+   "ratio": 0.59,
    "status": "loss",
    "note": "the lenient route defers number typing (the consumer settles kinds), so its contract is cheaper than RFC 8259 validation; the row is the bulk-drain ceiling, the strict rows above are the honest strict reads."
   }

@@ -43,11 +43,11 @@ export const VERSIONS = {
   tomlRs: '0.4.3',
   tomlRsDate: '2026-12-15',
   yaml: '0.6.114',
-  yamlDate: '2026-11-27',
+  yamlDate: '2026-12-14',
   yamlRuby: '0.6.114.0',
-  yamlRubyDate: '2026-11-27',
+  yamlRubyDate: '2026-12-14',
   yamlPy: '0.6.114.0',
-  yamlPyDate: '2026-11-27',
+  yamlPyDate: '2026-12-14',
 } as const;
 
 export interface NavEntry {
