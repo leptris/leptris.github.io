@@ -12,15 +12,14 @@ const campaign = (id: string): Campaign => {
   return found;
 };
 
-const tomlC = campaign('toml-c-2026-10-19');
-const tomlCEmit = campaign('toml-c-emit-2026-10-21');
+const tomlC = campaign('toml-c-2026-12-15');
+const tomlCEmit = campaign('toml-c-emit-2026-12-15');
 const tomlRuby = campaign('toml-ruby-2026-10-21');
 const tomlRubyDumps = campaign('toml-ruby-dumps-2026-10-22');
 const tomlPython = campaign('toml-python-2026-10-21');
 const tomlPythonDumps = campaign('toml-python-dumps-2026-10-21');
 const tomlJs = campaign('toml-js-2026-10-21');
-const tomlRs = campaign('toml-rs-2026-10-21');
-const tomlRsSerde = campaign('toml-rs-serde-2026-10-22');
+const tomlRs = campaign('toml-rs-2026-12-15');
 const deficits = frontierFor({ only: ['toml'] });
 ---
 
@@ -74,11 +73,12 @@ const deficits = frontierFor({ only: ['toml'] });
 
       <p>
         teptris is the fastest parser on every measured shape, with the
-        smallest margin at 2.9 times tomlc17 and the widest margins against
-        toml11, whose generic error-recovery machinery costs two orders of
-        magnitude on large files. The measurements follow three
-        profile-driven optimization rounds recorded, with before-and-after
-        numbers, in the
+        smallest margin at 4.1 times tomlc17 (run 7, 2026-12-15: 379–547
+        MB/s, pins toml11 4.4.0 / tomlplusplus 3.5.1) and the widest
+        margins against toml11, whose generic error-recovery machinery
+        costs two orders of magnitude on large files. The measurements
+        follow the profile-driven optimization rounds recorded, with
+        before-and-after numbers, in the
         <a href={`${SITE.githubToml}/blob/main/benchmarks/LEDGER.md`}>teptris benchmark ledger</a>;
         the same file records the corpus seed and the exact command that
         regenerates every number on this page.
@@ -163,9 +163,11 @@ const deficits = frontierFor({ only: ['toml'] });
       />
       <Provenance campaign={tomlCEmit} />
       <p>
-        Zero losses across the 18 cells; the spread is wide because
-        toml11&rsquo;s emitter is quadratic on some shapes &mdash; the
-        ratio column reports what the harness measured, per shape.
+        Run 7 (2026-12-15): 3.0&ndash;5.9&times; tomlplusplus and
+        11&ndash;89&times; toml11, zero losses across the 18 cells; the
+        spread is wide because toml11&rsquo;s emitter is quadratic on
+        some shapes &mdash; the ratio column reports what the harness
+        measured, per shape.
       </p>
 
       <p class="docs-canonical">
@@ -271,10 +273,13 @@ const deficits = frontierFor({ only: ['toml'] });
       <Provenance campaign={tomlRs} />
       <p>
         The widest gap in the family: no language-boundary tax means the
-        engine&rsquo;s margin passes through intact — 4&ndash;11&times;
-        on loads, 3&ndash;6&times; on dumps and 6&ndash;10&times; on the
-        roundtrip against the standard crate, zero losses across all 36
-        cells.
+        engine&rsquo;s margin passes through intact &mdash; loads 9 of 9
+        (3.2&ndash;9.4&times;) and the roundtrip 9 of 9
+        (2.5&ndash;11&times;) against the toml crate 1.2.3. The dump lane
+        is the named exception: 5 wins + 1 parity + 3 losses
+        (0.85&ndash;0.89&times; on cargo-like, deep-tables, table-heavy)
+        after toml 1.2&rsquo;s serializer rewrite; the binding dumps
+        through the engine writer&rsquo;s fused op-stream (no DOM build).
       </p>
 
       <p class="docs-canonical">
@@ -284,22 +289,6 @@ const deficits = frontierFor({ only: ['toml'] });
         repository.
       </p>
     </div>
-      <h3 class="sec-subtitle">The serde lane</h3>
-      <p class="sec-lede">
-        The ecosystem&rsquo;s dominant API shape, measured
-        head-to-head: both crates&rsquo; derives deserialize the same
-        415 KB struct-shaped document (2000 array-of-tables entries
-        against 8 typed fields). The derive layer preserves
-        essentially the whole engine margin &mdash; and the
-        direct-into-struct follow-up is bounded by the measured
-        Value&rarr;struct walk, 11.6% of the path, recorded rather
-        than pursued.
-      </p>
-      <ResultsTable
-        rows={tomlRsSerde.results.map((result) => ({ result, campaign: tomlRsSerde }))}
-        competitorHead="toml 0.8 serde path"
-      />
-      <Provenance campaign={tomlRsSerde} />
 
   </section>
 
@@ -309,9 +298,11 @@ const deficits = frontierFor({ only: ['toml'] });
       <h2 class="sec-title">Measured <em>deficits</em></h2>
       <p class="sec-lede">
         Every TOML operation in the result data that remains behind its
-        competitor. There are none at present; this section is generated
-        from the same result files as the tables above and will list any
-        deficit that a future measurement records.
+        competitor — generated from the same result files as the tables
+        above. Losses stay in the data and surface here: the Rust dump
+        lane against the toml crate 1.2.3, the host-object dump lanes of
+        the Python and JavaScript bindings, and one JavaScript parse
+        cell against smol-toml.
       </p>
       {deficits.length > 0 && <ResultsTable rows={deficits} competitorHead="versus" />}
     </div>
