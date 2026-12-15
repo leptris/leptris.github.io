@@ -12,7 +12,7 @@ const campaign = (id: string): Campaign => {
   return found;
 };
 
-const jsonC = campaign('json-c-2026-11-09');
+const jsonC = campaign('json-c-2026-12-15');
 const deficits = frontierFor({ only: ['json'] });
 ---
 
@@ -101,20 +101,19 @@ const deficits = frontierFor({ only: ['json'] });
         simdjson&rsquo;s own harness idiom: it parses a pre-built padded
         string, so no input-copy tax sits in its timed loop (the
         calibration itself is ledger history — an earlier version of this
-        table flattered us). Calibrated, the 2026-11-09 round reads the
-        flat document shape <strong>over simdjson parity</strong> — DOM
-        1.04×, strict tape 1.13× — while the record-heavy shape reads
-        0.70× DOM / 0.71× strict tape: single-document simplicity is
-        won, the users corpus&rsquo;s longer strings are the residual.
-        The lenient tape rows (deferred number typing — a cheaper
-        contract than RFC 8259, the bulk-drain ceiling the bindings
-        ride) read 1.02× and 0.68×. The residual is per-ISA codegen —
-        the arm64 macOS leg reads the same routes 0.67–0.95× (the dev
-        M1 Max lenient lane 0.78× after the 2026-11-08 whole-pass cuts)
-        — and the named levers are the NEON arm codegen question and
-        the codegen shape arms, not another walk-level arm (three
-        dispatch-level attacks measured dead). The walk is recorded
-        slice by slice in the ledger.
+        table flattered us). The CI cell swings ±20% run-to-run on shared
+        runners: across dispatches the ubuntu strict json-doc read has
+        sat in a 0.76–1.13× band (the 2026-11-09 round read it 1.13×,
+        the 2026-12-15 round 0.72×), and the quiet-box local read on the
+        M1 Max puts strict at 0.89×, lenient at 0.77×, DOM at 0.78×. The
+        2026-12-15 round reads json-doc 0.59× DOM / 0.72× strict tape /
+        0.57× lenient and json-users 0.59× / 0.56× / 0.59× — the
+        record-heavy shape&rsquo;s longer strings are the larger residual.
+        The strict walk is latency-bound — two SWAR scans per member at
+        ~17 cycles/token — and the declared ceiling is a simdjson-class
+        NEON stage 1 plus a faster tape builder, not another walk-level
+        arm (three dispatch-level attacks measured dead). The walk is
+        recorded slice by slice in the ledger.
       </p>
 
       <p class="docs-canonical">

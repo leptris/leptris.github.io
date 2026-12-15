@@ -49,6 +49,7 @@ jobs:
           # authenticated: api.github.com is 60/h per runner IP without a
           # token (the ruby lockstep lesson) - the workflow token lifts it
           reg_engine(){ curl -s -A "site-drift" -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/leptris/teptris/releases/latest" | python3 -c "import json,sys; print(json.load(sys.stdin)['tag_name'].lstrip('v'))"; }
+          reg_yaml_engine(){ curl -s -A "site-drift" -H "Authorization: Bearer $GH_TOKEN" "https://api.github.com/repos/leptris/yeptris/releases/latest" | python3 -c "import json,sys; print(json.load(sys.stdin)['tag_name'].lstrip('v'))"; }
           crates_date(){ curl -s -A "site-drift" "https://crates.io/api/v1/crates/$1" | python3 -c "import json,sys; print(json.load(sys.stdin)['crate']['updated_at'][:10])"; }
           {
             echo "stale<<DRIFT"
@@ -64,6 +65,9 @@ jobs:
             check "teptris ts (npm)"   "$(site tomlJs)"   "$(reg_npm teptris)"
             check "teptris rs (crates)" "$(site tomlRs)"  "$(reg_crates teptris)"
             check "teptris engine (release)" "$(site toml)" "$(reg_engine)"
+            check "yeptris engine (release)" "$(site yaml)" "$(reg_yaml_engine)"
+            check "yeptris ruby (rubygems)"  "$(site yamlRuby)" "$(reg_gem yeptris)"
+            check "yeptris py (pypi)"        "$(site yamlPy)"   "$(reg_pypi yeptris)"
             echo "DRIFT"
           } > drift.txt
           cat drift.txt
@@ -109,12 +113,25 @@ jobs:
           tjs_date = json.loads(sh("npm", "view", "teptris", "time", "--json"))[tjs][:10]
           tc = get("https://crates.io/api/v1/crates/teptris")["crate"]
           trs, trs_date = tc["max_stable_version"], tc["updated_at"][:10]
+          yg = get("https://rubygems.org/api/v1/versions/yeptris/latest.json")["version"]
+          yg_date = get(f"https://rubygems.org/api/v2/rubygems/yeptris/versions/{yg}.json")["created_at"][:10]
+          yp = get("https://pypi.org/pypi/yeptris/json")
+          ypv = yp["info"]["version"]
+          ypv_date = sorted(f["upload_time"][:10] for f in yp["releases"][ypv])[-1]
+          yeng = json.load(urllib.request.urlopen(urllib.request.Request(
+              "https://api.github.com/repos/leptris/yeptris/releases/latest",
+              headers={"User-Agent": "site-drift",
+                       "Authorization": "Bearer " + os.environ["GH_TOKEN"]}), timeout=30))
+          yeng_ver = yeng["tag_name"].lstrip("v")
+          yeng_date = yeng["published_at"][:10]
 
           updates = {
               "gem": (gem, gem_date), "py": (py, py_date),
               "tomlRuby": (tg, tg_date), "tomlPy": (tpy, tpy_date),
               "tomlJs": (tjs, tjs_date), "tomlRs": (trs, trs_date),
               "toml": (eng_ver, eng_date),
+              "yaml": (yeng_ver, yeng_date), "yamlRuby": (yg, yg_date),
+              "yamlPy": (ypv, ypv_date),
           }
           src = open("src/data/site.ts").read()
           for key, (ver, date) in updates.items():
