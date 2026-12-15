@@ -113,7 +113,7 @@ $ teptris validate broken.toml     # exit 1 with line:col on error`,
 
 <BaseLayout
   title="Teptris — TOML at library speed"
-  description="teptris: a TOML 1.0/1.1 parser and writer in pure C99 with zero required dependencies and a stable C ABI — 714/714 toml-test, 4x the best competitor on every gate shape, with first-class Ruby and Python bindings."
+  description="teptris: a TOML 1.0/1.1 parser and writer in pure C99 with zero required dependencies and a stable C ABI — 720/720 toml-test, 4x the best competitor on every gate shape, with first-class Ruby and Python bindings."
 >
   <!-- ————— hero ————— -->
   <section class="hero">
@@ -151,9 +151,9 @@ $ teptris validate broken.toml     # exit 1 with line:col on error`,
   <!-- ————— stats band ————— -->
   <div class="stats">
     <div class="wrap">
-      <div class="stat"><span class="n" data-count="714" data-suffix="/714">0/714</span><span class="l">toml-test, the 1.1 view</span></div>
-      <div class="stat"><span class="n" data-count="4.13" data-suffix="×">0×</span><span class="l">mixed shape vs tomlc17, dev hardware</span></div>
-      <div class="stat"><span class="n" data-count="5.84" data-suffix="×">0×</span><span class="l">table-heavy vs cpptoml, dev hardware</span></div>
+      <div class="stat"><span class="n" data-count="720" data-suffix="/720">0/720</span><span class="l">toml-test, the 1.1 view</span></div>
+      <div class="stat"><span class="n" data-count="4.07" data-suffix="×">0×</span><span class="l">mixed shape vs tomlc17, run 7</span></div>
+      <div class="stat"><span class="n" data-count="6.38" data-suffix="×">0×</span><span class="l">table-heavy vs cpptoml, run 7</span></div>
       <div class="stat"><span class="n" data-count="10" data-suffix="+">0+</span><span class="l">prebuilt platform gems, per Ruby minor</span></div>
       <div class="stat"><span class="n" data-raw="zero">zero</span><span class="l">required runtime dependencies</span></div>
     </div>
@@ -167,19 +167,20 @@ $ teptris validate broken.toml     # exit 1 with line:col on error`,
       <p class="sec-lede reveal" data-d="1">
         Every performance statement in teptris reproduces from the benchmark
         lane — interleaved A/B rounds, pinned competitor commits, medians
-        because runner minimums wobble. The 4×-mandate gate shapes were
-        confirmed on developer hardware: mixed 4.13×, cargo 4.67×,
-        deep 4.97×, table 5.84×.
+        because runner minimums wobble. The 4×-mandate gate shapes hold on
+        the run-7 M1 Max matrix (2026-12-15, pins toml11 4.4 / tomlplusplus
+        3.5.1): mixed 4.07×, cargo-like 4.53×, deep-tables 4.66×,
+        table-heavy 6.38× against the best C/C++ competitor.
       </p>
 
       <div class="feat-grid">
         <div class="feat feat-speed reveal">
-          <span class="big">2.9–10.2×<small> / best competitor, per shape</small></span>
+          <span class="big">4.1–9.8×<small> / best competitor, per shape</small></span>
           <h3>The race, in the open</h3>
           <p>
             The CI lane rebuilds tomlc99, tomlc17, cpptoml, toml11 and
             tomlplusplus at pinned commits on every push and races nine
-            document shapes: 223–386 MB/s parse on the ubuntu cell. The
+            document shapes: 379–547 MB/s parse on Apple M1 Max (run 7). The
             harness, the corpus seed and the ledger
             (<code>benchmarks/LEDGER.md</code>) ship in the repository.
           </p>

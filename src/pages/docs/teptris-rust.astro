@@ -8,7 +8,7 @@ import { SITE, VERSIONS } from '~/data/site';
 
 <BaseLayout
   title="Teptris Rust — TOML docs"
-  description="The teptris crate: TOML 1.1 for Rust over libteptris — loads/dump/dump_json_natural, hand-maintained FFI, engine-linked, 7-45x the toml crate on loads."
+  description="The teptris crate: TOML 1.1 for Rust over libteptris — loads/dump/dump_json_natural, hand-maintained FFI, engine-linked, faster than the toml crate on every load and roundtrip shape."
 >
   <DocsShell
     crumb="Teptris — Rust"
@@ -86,15 +86,20 @@ let v = d.walk(&doc)?; // only planned keys materialize`}
 
     <h2 id="performance">Performance</h2>
     <p>
-      Against <strong>toml 0.8</strong> (the ecosystem standard,
-      serde-based) over the engine bench corpus:
-      <strong>7–45× faster on loads</strong> — datetime-heavy shapes
-      3.79 ms vs 168.89 ms, integer-heavy 6.25 ms vs 278.52 ms — and
-      <strong>3–8× on dumps</strong>. It is the widest gap of any tier
-      the family measures: there is no language-boundary tax
-      comparable to the wasm bridge, so the C engine&rsquo;s margin
-      passes through intact. The lane runs in CI
-      (<code>cargo bench --bench tier</code>, report-only).
+      Against <strong>toml 1.2.3</strong> (the toml_edit-based rewrite
+      of the ecosystem standard) over the engine bench corpus, best of
+      40 on Apple silicon: <strong>loads 9 of 9, 3.2&ndash;9.4&times;</strong>
+      and the <strong>roundtrip 9 of 9, 2.5&ndash;11&times;</strong>. The
+      dump lane is the honest one: <strong>5 wins + 1 parity + 3 named
+      losses</strong> (0.85&ndash;0.89&times; on cargo-like, deep-tables and
+      table-heavy) &mdash; toml 1.2&rsquo;s serializer rewrite made the flat
+      shapes fast, and the binding answers with the engine writer&rsquo;s
+      fused op-stream path (no DOM build, <code>dump</code> feeds the
+      writer directly). It is the widest gap of any tier the family
+      measures: there is no language-boundary tax comparable to the
+      wasm bridge, so the C engine&rsquo;s margin passes through intact.
+      The lane runs in CI (<code>cargo bench --bench tier</code>,
+      report-only).
     </p>
 
     <p>
