@@ -61,8 +61,12 @@ end`}
     <p>
       Both directions are native: <code>dump</code> walks the object tree in
       C through the builder API, so the engine emitter is the single
-      formatting source (canonical output, 3–10× tomlib per shape). End to
-      end, <code>load</code> is 7–110× tomlib and 20–280× toml-rb per shape.
+      formatting source (canonical output, 5.6–12.7× tomlib per shape,
+      best of 40). End to end (2026-12-16 CI run, best of 12),
+      <code>load</code> is 2.8–1,540× tomlib and 2.8–10.2× toml-rb per
+      shape. The retained-document roundtrip (<code>load_doc</code> +
+      <code>dump_doc</code>, never leaving C) wins 9 of 9,
+      10.6–4,373× tomlib&rsquo;s dict roundtrip (best of 5).
     </p>
 
     <h2 id="values">The value contract</h2>

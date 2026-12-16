@@ -56,7 +56,7 @@ end`,
 doc = teptris.loads('title = "teptris"\\n[owner]\\nname = "t"\\n')
 # => {'title': 'teptris', 'owner': {'name': 't'}}  — tomllib contract
 
-teptris.dumps(doc)                    # canonical TOML, 3.5-14.2x tomli_w
+teptris.dumps(doc)                    # canonical TOML, 10.2-28.4x tomli_w
 
 try:
     teptris.loads("a = [1,")
@@ -70,7 +70,7 @@ except teptris.TOMLDecodeError as e:
     html: await hl(
       `// the reserialize shape at C speed - no host objects materialized
 const doc = teptris.loadsDoc(src);
-teptris.dumpDoc(doc);                 // canonical TOML, 1.4-4.7x smol stringify`,
+teptris.dumpDoc(doc);                 // canonical TOML — native roundtrip 3.8-15.4x smol`,
       'js',
     ),
   },
@@ -79,7 +79,7 @@ teptris.dumpDoc(doc);                 // canonical TOML, 1.4-4.7x smol stringify
     html: await hl(
       `# the same retained-document path
 doc = teptris.loads_doc(src)
-teptris.dumps_doc(doc)                # 3.0-10.1x the rtoml roundtrip
+teptris.dumps_doc(doc)                # 2.3-16.2x the rtoml roundtrip
 
 # tooling: machine-readable error spans (E5)
 try:
@@ -94,7 +94,7 @@ except teptris.TOMLDecodeError as e:
     html: await hl(
       `# ruby
 doc = Teptris::TOML.load_doc(src)
-Teptris::TOML.dump_doc(doc)           # 16.5-3751x the tomlib roundtrip`,
+Teptris::TOML.dump_doc(doc)           # 10.6-4373x the tomlib roundtrip`,
       'ruby',
     ),
   },
