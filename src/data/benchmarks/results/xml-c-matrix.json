@@ -4,7 +4,7 @@
   "language": "c",
   "subject": {
     "name": "libleptris",
-    "version": "1.9.469-dev (main 9d6d2df6)"
+    "version": "1.10.0"
   },
   "harness": {
     "label": "bench_matrix — same fixtures, same iteration protocol, all three libraries",
@@ -12,7 +12,7 @@
   },
   "machine": "Apple M1 Max, macOS 14.1.1, arm64",
   "date": "2026-12-14",
-  "stat": "min of 9 (Release + LTO, LEPTRIS_PAGE_LOOP=1)",
+  "stat": "min of 9 (Release + LTO)",
   "results": [
     {
       "tech": "xml",

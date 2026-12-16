@@ -4,7 +4,7 @@
   "language": "c",
   "subject": {
     "name": "libleptris",
-    "version": "1.9.469-dev (main 9d6d2df6)"
+    "version": "1.10.0"
   },
   "harness": {
     "label": "XSLT scorecard — bench_xslt_* vs lxml/libxslt, same fixtures, Release + LTO",

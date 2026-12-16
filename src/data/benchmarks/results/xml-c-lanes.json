@@ -4,7 +4,7 @@
   "language": "c",
   "subject": {
     "name": "libleptris",
-    "version": "1.9.469-dev (main 9d6d2df6)"
+    "version": "1.10.0"
   },
   "harness": {
     "label": "DOM / SAX / XPath lane benches (bench_dom_*, bench_sax_*, bench_xpath_*)",
