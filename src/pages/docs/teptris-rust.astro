@@ -8,7 +8,7 @@ import { SITE, VERSIONS } from '~/data/site';
 
 <BaseLayout
   title="Teptris Rust — TOML docs"
-  description="The teptris crate: TOML 1.1 for Rust over libteptris — loads/dump/dump_json_natural, hand-maintained FFI, engine-linked, faster than the toml crate on every load and roundtrip shape."
+  description="The teptris crate: TOML 1.1 for Rust over libteptris — loads/dump/dump_json_natural, hand-maintained FFI, engine-linked, faster than the toml crate on every load, dump and roundtrip shape."
 >
   <DocsShell
     crumb="Teptris — Rust"
@@ -88,18 +88,19 @@ let v = d.walk(&doc)?; // only planned keys materialize`}
     <p>
       Against <strong>toml 1.2.3</strong> (the toml_edit-based rewrite
       of the ecosystem standard) over the engine bench corpus, best of
-      40 on Apple silicon: <strong>loads 9 of 9, 3.2&ndash;9.4&times;</strong>
-      and the <strong>roundtrip 9 of 9, 2.5&ndash;11&times;</strong>. The
-      dump lane is the honest one: <strong>5 wins + 1 parity + 3 named
-      losses</strong> (0.85&ndash;0.89&times; on cargo-like, deep-tables and
-      table-heavy) &mdash; toml 1.2&rsquo;s serializer rewrite made the flat
-      shapes fast, and the binding answers with the engine writer&rsquo;s
-      fused op-stream path (no DOM build, <code>dump</code> feeds the
-      writer directly). It is the widest gap of any tier the family
-      measures: there is no language-boundary tax comparable to the
-      wasm bridge, so the C engine&rsquo;s margin passes through intact.
-      The lane runs in CI (<code>cargo bench --bench tier</code>,
-      report-only).
+      20 on the CI runner (2026-12-16):
+      <strong>loads 9 of 9, 2.2&ndash;10.9&times;</strong>, the
+      <strong>roundtrip 9 of 9, 3.0&ndash;13.8&times;</strong> (against
+      toml_edit 0.25, 3.0&ndash;7.6&times;), and the <strong>dump lane
+      9 of 9, 1.7&ndash;20.7&times;</strong> — the binding dumps through
+      the engine writer&rsquo;s fused op-stream path (no DOM build,
+      <code>dump</code> feeds the writer directly), and the engine
+      0.3.38 writer round closed the previous three losses
+      (0.85&ndash;0.89&times;) and scalar-string parity. It is the widest
+      gap of any tier the family measures: there is no language-boundary
+      tax comparable to the wasm bridge, so the C engine&rsquo;s margin
+      passes through intact. The lane runs in CI
+      (<code>cargo bench --bench tier</code>, report-only).
     </p>
 
     <p>

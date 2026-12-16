@@ -4,7 +4,7 @@
   "language": "ruby",
   "subject": {
     "name": "teptris-ruby",
-    "version": "0.3.37.0 (engine v0.3.37)"
+    "version": "0.3.38.0 (engine v0.3.38)"
   },
   "harness": {
     "label": "benchmark/dump_tier.rb — TOML.dump vs Tomlib.dump over materialized corpus documents (materialization untimed)",
@@ -20,11 +20,11 @@
       "operation_label": "Dump — array heavy",
       "competitor": "tomlib",
       "competitor_version": "0.7.3",
-      "leptris_value": 2.61,
+      "leptris_value": 2.26,
       "unit": "ms",
-      "ratio": 10.98,
+      "ratio": 14.84,
       "status": "win",
-      "competitor_value": 28.67
+      "competitor_value": 33.54
     },
     {
       "tech": "toml",
@@ -32,11 +32,11 @@
       "operation_label": "Dump — cargo like",
       "competitor": "tomlib",
       "competitor_version": "0.7.3",
-      "leptris_value": 1.71,
+      "leptris_value": 1.65,
       "unit": "ms",
-      "ratio": 10.64,
+      "ratio": 13.32,
       "status": "win",
-      "competitor_value": 18.2
+      "competitor_value": 21.97
     },
     {
       "tech": "toml",
@@ -44,11 +44,11 @@
       "operation_label": "Dump — datetime heavy",
       "competitor": "tomlib",
       "competitor_version": "0.7.3",
-      "leptris_value": 6.53,
+      "leptris_value": 7.75,
       "unit": "ms",
-      "ratio": 12.7,
+      "ratio": 12.66,
       "status": "win",
-      "competitor_value": 82.96
+      "competitor_value": 98.11
     },
     {
       "tech": "toml",
@@ -56,11 +56,11 @@
       "operation_label": "Dump — deep tables",
       "competitor": "tomlib",
       "competitor_version": "0.7.3",
-      "leptris_value": 1.03,
+      "leptris_value": 0.99,
       "unit": "ms",
-      "ratio": 10.18,
+      "ratio": 12.42,
       "status": "win",
-      "competitor_value": 10.49
+      "competitor_value": 12.3
     },
     {
       "tech": "toml",
@@ -68,11 +68,11 @@
       "operation_label": "Dump — mixed",
       "competitor": "tomlib",
       "competitor_version": "0.7.3",
-      "leptris_value": 2.84,
+      "leptris_value": 2.81,
       "unit": "ms",
-      "ratio": 9.28,
+      "ratio": 10.67,
       "status": "win",
-      "competitor_value": 26.35
+      "competitor_value": 29.98
     },
     {
       "tech": "toml",
@@ -80,11 +80,11 @@
       "operation_label": "Dump — scalar float",
       "competitor": "tomlib",
       "competitor_version": "0.7.3",
-      "leptris_value": 9.34,
+      "leptris_value": 9.59,
       "unit": "ms",
-      "ratio": 8.64,
+      "ratio": 7.22,
       "status": "win",
-      "competitor_value": 80.72
+      "competitor_value": 69.26
     },
     {
       "tech": "toml",
@@ -92,11 +92,11 @@
       "operation_label": "Dump — scalar int",
       "competitor": "tomlib",
       "competitor_version": "0.7.3",
-      "leptris_value": 5.67,
+      "leptris_value": 6.26,
       "unit": "ms",
-      "ratio": 5.96,
+      "ratio": 6.54,
       "status": "win",
-      "competitor_value": 33.8
+      "competitor_value": 40.93
     },
     {
       "tech": "toml",
@@ -104,11 +104,11 @@
       "operation_label": "Dump — scalar string",
       "competitor": "tomlib",
       "competitor_version": "0.7.3",
-      "leptris_value": 4.05,
+      "leptris_value": 3.31,
       "unit": "ms",
-      "ratio": 5.64,
+      "ratio": 8.21,
       "status": "win",
-      "competitor_value": 22.85
+      "competitor_value": 27.16
     },
     {
       "tech": "toml",
@@ -116,11 +116,11 @@
       "operation_label": "Dump — table heavy",
       "competitor": "tomlib",
       "competitor_version": "0.7.3",
-      "leptris_value": 6.76,
+      "leptris_value": 6.55,
       "unit": "ms",
-      "ratio": 8.82,
+      "ratio": 10.5,
       "status": "win",
-      "competitor_value": 59.6
+      "competitor_value": 68.75
     }
   ]
 }

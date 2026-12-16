@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "id": "toml-js-2026-12-15",
+  "id": "toml-js-2026-12-16",
   "language": "javascript",
   "subject": {
     "name": "teptris (npm)",
-    "version": "0.3.45, engine v0.3.37 wasm"
+    "version": "0.3.46, engine v0.3.38 wasm"
   },
   "harness": {
     "label": "benchmark/js_tier.mjs — loads and dumps vs @iarna/toml, smol-toml and @ltd/j-toml over the shared generated corpus",
     "url": "https://github.com/leptris/teptris-ts/tree/main/benchmark"
   },
   "machine": "GitHub Actions ubuntu-26.04 runner (x86_64); Node 22.23.5",
-  "date": "2026-12-15",
+  "date": "2026-12-16",
   "stat": "best of 20 (report-only lane); @iarna/toml rejects array-heavy and mixed on load (pre-1.0 single-type-array rule) and array-heavy on dump; @ltd/j-toml rejects mixed on load; reject cells are omitted",
   "results": [
     {
@@ -20,11 +20,11 @@
       "operation_label": "Parse — array heavy",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 5.76,
+      "leptris_value": 4.13,
       "unit": "ms",
-      "ratio": 1.88,
+      "ratio": 1.81,
       "status": "win",
-      "competitor_value": 10.82
+      "competitor_value": 7.49
     },
     {
       "tech": "toml",
@@ -32,11 +32,11 @@
       "operation_label": "Parse — array heavy",
       "competitor": "@ltd/j-toml",
       "competitor_version": "1.38.0",
-      "leptris_value": 5.76,
+      "leptris_value": 4.13,
       "unit": "ms",
-      "ratio": 24.77,
+      "ratio": 19.33,
       "status": "win",
-      "competitor_value": 142.67
+      "competitor_value": 79.84
     },
     {
       "tech": "toml",
@@ -44,11 +44,11 @@
       "operation_label": "Parse — cargo like",
       "competitor": "@iarna/toml",
       "competitor_version": "2.2.5",
-      "leptris_value": 5.44,
+      "leptris_value": 3.57,
       "unit": "ms",
-      "ratio": 3.85,
+      "ratio": 3.62,
       "status": "win",
-      "competitor_value": 20.92
+      "competitor_value": 12.93
     },
     {
       "tech": "toml",
@@ -56,11 +56,11 @@
       "operation_label": "Parse — cargo like",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 5.44,
+      "leptris_value": 3.57,
       "unit": "ms",
-      "ratio": 1.58,
+      "ratio": 1.68,
       "status": "win",
-      "competitor_value": 8.6
+      "competitor_value": 5.99
     },
     {
       "tech": "toml",
@@ -68,11 +68,11 @@
       "operation_label": "Parse — cargo like",
       "competitor": "@ltd/j-toml",
       "competitor_version": "1.38.0",
-      "leptris_value": 5.44,
+      "leptris_value": 3.57,
       "unit": "ms",
-      "ratio": 9.72,
+      "ratio": 9.95,
       "status": "win",
-      "competitor_value": 52.9
+      "competitor_value": 35.52
     },
     {
       "tech": "toml",
@@ -80,11 +80,11 @@
       "operation_label": "Parse — datetime heavy",
       "competitor": "@iarna/toml",
       "competitor_version": "2.2.5",
-      "leptris_value": 14.85,
+      "leptris_value": 10.16,
       "unit": "ms",
-      "ratio": 5.49,
+      "ratio": 5.02,
       "status": "win",
-      "competitor_value": 81.53
+      "competitor_value": 51.05
     },
     {
       "tech": "toml",
@@ -92,11 +92,11 @@
       "operation_label": "Parse — datetime heavy",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 14.85,
+      "leptris_value": 10.16,
       "unit": "ms",
-      "ratio": 4.07,
+      "ratio": 3.58,
       "status": "win",
-      "competitor_value": 60.5
+      "competitor_value": 36.42
     },
     {
       "tech": "toml",
@@ -104,11 +104,11 @@
       "operation_label": "Parse — datetime heavy",
       "competitor": "@ltd/j-toml",
       "competitor_version": "1.38.0",
-      "leptris_value": 14.85,
+      "leptris_value": 10.16,
       "unit": "ms",
-      "ratio": 7.21,
+      "ratio": 6.9,
       "status": "win",
-      "competitor_value": 107.05
+      "competitor_value": 70.12
     },
     {
       "tech": "toml",
@@ -116,11 +116,11 @@
       "operation_label": "Parse — deep tables",
       "competitor": "@iarna/toml",
       "competitor_version": "2.2.5",
-      "leptris_value": 2.93,
+      "leptris_value": 1.77,
       "unit": "ms",
-      "ratio": 6.59,
+      "ratio": 6.61,
       "status": "win",
-      "competitor_value": 19.32
+      "competitor_value": 11.7
     },
     {
       "tech": "toml",
@@ -128,11 +128,11 @@
       "operation_label": "Parse — deep tables",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 2.93,
+      "leptris_value": 1.77,
       "unit": "ms",
-      "ratio": 2.12,
+      "ratio": 2.31,
       "status": "win",
-      "competitor_value": 6.2
+      "competitor_value": 4.09
     },
     {
       "tech": "toml",
@@ -140,11 +140,11 @@
       "operation_label": "Parse — deep tables",
       "competitor": "@ltd/j-toml",
       "competitor_version": "1.38.0",
-      "leptris_value": 2.93,
+      "leptris_value": 1.77,
       "unit": "ms",
-      "ratio": 11.61,
+      "ratio": 12.29,
       "status": "win",
-      "competitor_value": 34.01
+      "competitor_value": 21.76
     },
     {
       "tech": "toml",
@@ -152,203 +152,203 @@
       "operation_label": "Parse — mixed",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 6.78,
+      "leptris_value": 4.84,
       "unit": "ms",
-      "ratio": 2.12,
+      "ratio": 2.1,
+      "status": "win",
+      "competitor_value": 10.16
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-scalar-float",
+      "operation_label": "Parse — scalar float",
+      "competitor": "@iarna/toml",
+      "competitor_version": "2.2.5",
+      "leptris_value": 24.17,
+      "unit": "ms",
+      "ratio": 4.0,
+      "status": "win",
+      "competitor_value": 96.7
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-scalar-float",
+      "operation_label": "Parse — scalar float",
+      "competitor": "smol-toml",
+      "competitor_version": "1.9.1",
+      "leptris_value": 24.17,
+      "unit": "ms",
+      "ratio": 2.09,
+      "status": "win",
+      "competitor_value": 50.45
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-scalar-float",
+      "operation_label": "Parse — scalar float",
+      "competitor": "@ltd/j-toml",
+      "competitor_version": "1.38.0",
+      "leptris_value": 24.17,
+      "unit": "ms",
+      "ratio": 3.48,
+      "status": "win",
+      "competitor_value": 84.08
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-scalar-int",
+      "operation_label": "Parse — scalar int",
+      "competitor": "@iarna/toml",
+      "competitor_version": "2.2.5",
+      "leptris_value": 17.92,
+      "unit": "ms",
+      "ratio": 5.24,
+      "status": "win",
+      "competitor_value": 93.83
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-scalar-int",
+      "operation_label": "Parse — scalar int",
+      "competitor": "smol-toml",
+      "competitor_version": "1.9.1",
+      "leptris_value": 17.92,
+      "unit": "ms",
+      "ratio": 2.6,
+      "status": "win",
+      "competitor_value": 46.53
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-scalar-int",
+      "operation_label": "Parse — scalar int",
+      "competitor": "@ltd/j-toml",
+      "competitor_version": "1.38.0",
+      "leptris_value": 17.92,
+      "unit": "ms",
+      "ratio": 5.07,
+      "status": "win",
+      "competitor_value": 90.86
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-scalar-string",
+      "operation_label": "Parse — scalar string",
+      "competitor": "@iarna/toml",
+      "competitor_version": "2.2.5",
+      "leptris_value": 11.56,
+      "unit": "ms",
+      "ratio": 3.72,
+      "status": "win",
+      "competitor_value": 43.03
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-scalar-string",
+      "operation_label": "Parse — scalar string",
+      "competitor": "smol-toml",
+      "competitor_version": "1.9.1",
+      "leptris_value": 11.56,
+      "unit": "ms",
+      "ratio": 1.73,
+      "status": "win",
+      "competitor_value": 20.04
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-scalar-string",
+      "operation_label": "Parse — scalar string",
+      "competitor": "@ltd/j-toml",
+      "competitor_version": "1.38.0",
+      "leptris_value": 11.56,
+      "unit": "ms",
+      "ratio": 3.7,
+      "status": "win",
+      "competitor_value": 42.81
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-table-heavy",
+      "operation_label": "Parse — table heavy",
+      "competitor": "@iarna/toml",
+      "competitor_version": "2.2.5",
+      "leptris_value": 12.92,
+      "unit": "ms",
+      "ratio": 4.77,
+      "status": "win",
+      "competitor_value": 61.69
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-table-heavy",
+      "operation_label": "Parse — table heavy",
+      "competitor": "smol-toml",
+      "competitor_version": "1.9.1",
+      "leptris_value": 12.92,
+      "unit": "ms",
+      "ratio": 2.53,
+      "status": "win",
+      "competitor_value": 32.64
+    },
+    {
+      "tech": "toml",
+      "operation": "parse-table-heavy",
+      "operation_label": "Parse — table heavy",
+      "competitor": "@ltd/j-toml",
+      "competitor_version": "1.38.0",
+      "leptris_value": 12.92,
+      "unit": "ms",
+      "ratio": 8.19,
+      "status": "win",
+      "competitor_value": 105.84
+    },
+    {
+      "tech": "toml",
+      "operation": "dump-array-heavy",
+      "operation_label": "Dump — array heavy",
+      "competitor": "smol-toml",
+      "competitor_version": "1.9.1",
+      "leptris_value": 4.21,
+      "unit": "ms",
+      "ratio": 1.12,
+      "status": "win",
+      "competitor_value": 4.71
+    },
+    {
+      "tech": "toml",
+      "operation": "dump-array-heavy",
+      "operation_label": "Dump — array heavy",
+      "competitor": "@ltd/j-toml",
+      "competitor_version": "1.38.0",
+      "leptris_value": 4.21,
+      "unit": "ms",
+      "ratio": 3.26,
+      "status": "win",
+      "competitor_value": 13.71
+    },
+    {
+      "tech": "toml",
+      "operation": "dump-cargo-like",
+      "operation_label": "Dump — cargo like",
+      "competitor": "@iarna/toml",
+      "competitor_version": "2.2.5",
+      "leptris_value": 2.86,
+      "unit": "ms",
+      "ratio": 5.01,
       "status": "win",
       "competitor_value": 14.34
     },
     {
       "tech": "toml",
-      "operation": "parse-scalar-float",
-      "operation_label": "Parse — scalar float",
-      "competitor": "@iarna/toml",
-      "competitor_version": "2.2.5",
-      "leptris_value": 32.2,
-      "unit": "ms",
-      "ratio": 4.41,
-      "status": "win",
-      "competitor_value": 141.91
-    },
-    {
-      "tech": "toml",
-      "operation": "parse-scalar-float",
-      "operation_label": "Parse — scalar float",
-      "competitor": "smol-toml",
-      "competitor_version": "1.9.1",
-      "leptris_value": 32.2,
-      "unit": "ms",
-      "ratio": 2.13,
-      "status": "win",
-      "competitor_value": 68.7
-    },
-    {
-      "tech": "toml",
-      "operation": "parse-scalar-float",
-      "operation_label": "Parse — scalar float",
-      "competitor": "@ltd/j-toml",
-      "competitor_version": "1.38.0",
-      "leptris_value": 32.2,
-      "unit": "ms",
-      "ratio": 3.8,
-      "status": "win",
-      "competitor_value": 122.43
-    },
-    {
-      "tech": "toml",
-      "operation": "parse-scalar-int",
-      "operation_label": "Parse — scalar int",
-      "competitor": "@iarna/toml",
-      "competitor_version": "2.2.5",
-      "leptris_value": 22.34,
-      "unit": "ms",
-      "ratio": 6.31,
-      "status": "win",
-      "competitor_value": 140.97
-    },
-    {
-      "tech": "toml",
-      "operation": "parse-scalar-int",
-      "operation_label": "Parse — scalar int",
-      "competitor": "smol-toml",
-      "competitor_version": "1.9.1",
-      "leptris_value": 22.34,
-      "unit": "ms",
-      "ratio": 2.89,
-      "status": "win",
-      "competitor_value": 64.58
-    },
-    {
-      "tech": "toml",
-      "operation": "parse-scalar-int",
-      "operation_label": "Parse — scalar int",
-      "competitor": "@ltd/j-toml",
-      "competitor_version": "1.38.0",
-      "leptris_value": 22.34,
-      "unit": "ms",
-      "ratio": 5.73,
-      "status": "win",
-      "competitor_value": 127.9
-    },
-    {
-      "tech": "toml",
-      "operation": "parse-scalar-string",
-      "operation_label": "Parse — scalar string",
-      "competitor": "@iarna/toml",
-      "competitor_version": "2.2.5",
-      "leptris_value": 14.17,
-      "unit": "ms",
-      "ratio": 3.77,
-      "status": "win",
-      "competitor_value": 53.4
-    },
-    {
-      "tech": "toml",
-      "operation": "parse-scalar-string",
-      "operation_label": "Parse — scalar string",
-      "competitor": "smol-toml",
-      "competitor_version": "1.9.1",
-      "leptris_value": 14.17,
-      "unit": "ms",
-      "ratio": 1.8,
-      "status": "win",
-      "competitor_value": 25.52
-    },
-    {
-      "tech": "toml",
-      "operation": "parse-scalar-string",
-      "operation_label": "Parse — scalar string",
-      "competitor": "@ltd/j-toml",
-      "competitor_version": "1.38.0",
-      "leptris_value": 14.17,
-      "unit": "ms",
-      "ratio": 4.7,
-      "status": "win",
-      "competitor_value": 66.63
-    },
-    {
-      "tech": "toml",
-      "operation": "parse-table-heavy",
-      "operation_label": "Parse — table heavy",
-      "competitor": "@iarna/toml",
-      "competitor_version": "2.2.5",
-      "leptris_value": 19.66,
-      "unit": "ms",
-      "ratio": 4.96,
-      "status": "win",
-      "competitor_value": 97.53
-    },
-    {
-      "tech": "toml",
-      "operation": "parse-table-heavy",
-      "operation_label": "Parse — table heavy",
-      "competitor": "smol-toml",
-      "competitor_version": "1.9.1",
-      "leptris_value": 19.66,
-      "unit": "ms",
-      "ratio": 2.35,
-      "status": "win",
-      "competitor_value": 46.29
-    },
-    {
-      "tech": "toml",
-      "operation": "parse-table-heavy",
-      "operation_label": "Parse — table heavy",
-      "competitor": "@ltd/j-toml",
-      "competitor_version": "1.38.0",
-      "leptris_value": 19.66,
-      "unit": "ms",
-      "ratio": 7.95,
-      "status": "win",
-      "competitor_value": 156.38
-    },
-    {
-      "tech": "toml",
-      "operation": "dump-array-heavy",
-      "operation_label": "Dump — array heavy",
-      "competitor": "smol-toml",
-      "competitor_version": "1.9.1",
-      "leptris_value": 6.43,
-      "unit": "ms",
-      "ratio": 1.02,
-      "status": "win",
-      "competitor_value": 6.55
-    },
-    {
-      "tech": "toml",
-      "operation": "dump-array-heavy",
-      "operation_label": "Dump — array heavy",
-      "competitor": "@ltd/j-toml",
-      "competitor_version": "1.38.0",
-      "leptris_value": 6.43,
-      "unit": "ms",
-      "ratio": 3.16,
-      "status": "win",
-      "competitor_value": 20.31
-    },
-    {
-      "tech": "toml",
-      "operation": "dump-cargo-like",
-      "operation_label": "Dump — cargo like",
-      "competitor": "@iarna/toml",
-      "competitor_version": "2.2.5",
-      "leptris_value": 4.26,
-      "unit": "ms",
-      "ratio": 4.83,
-      "status": "win",
-      "competitor_value": 20.56
-    },
-    {
-      "tech": "toml",
       "operation": "dump-cargo-like",
       "operation_label": "Dump — cargo like",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 4.26,
+      "leptris_value": 2.86,
       "unit": "ms",
-      "ratio": 1.48,
+      "ratio": 1.56,
       "status": "win",
-      "competitor_value": 6.32
+      "competitor_value": 4.47
     },
     {
       "tech": "toml",
@@ -356,11 +356,11 @@
       "operation_label": "Dump — cargo like",
       "competitor": "@ltd/j-toml",
       "competitor_version": "1.38.0",
-      "leptris_value": 4.26,
+      "leptris_value": 2.86,
       "unit": "ms",
-      "ratio": 25.47,
+      "ratio": 24.01,
       "status": "win",
-      "competitor_value": 108.5
+      "competitor_value": 68.67
     },
     {
       "tech": "toml",
@@ -368,11 +368,11 @@
       "operation_label": "Dump — datetime heavy",
       "competitor": "@iarna/toml",
       "competitor_version": "2.2.5",
-      "leptris_value": 19.6,
+      "leptris_value": 14.66,
       "unit": "ms",
-      "ratio": 2.99,
+      "ratio": 3.24,
       "status": "win",
-      "competitor_value": 58.54
+      "competitor_value": 47.56
     },
     {
       "tech": "toml",
@@ -380,11 +380,11 @@
       "operation_label": "Dump — datetime heavy",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 19.6,
+      "leptris_value": 14.66,
       "unit": "ms",
-      "ratio": 2.4,
+      "ratio": 2.39,
       "status": "win",
-      "competitor_value": 46.96
+      "competitor_value": 34.97
     },
     {
       "tech": "toml",
@@ -392,11 +392,11 @@
       "operation_label": "Dump — datetime heavy",
       "competitor": "@ltd/j-toml",
       "competitor_version": "1.38.0",
-      "leptris_value": 19.6,
+      "leptris_value": 14.66,
       "unit": "ms",
-      "ratio": 3.32,
+      "ratio": 3.0,
       "status": "win",
-      "competitor_value": 65.1
+      "competitor_value": 43.95
     },
     {
       "tech": "toml",
@@ -404,47 +404,47 @@
       "operation_label": "Dump — deep tables",
       "competitor": "@iarna/toml",
       "competitor_version": "2.2.5",
-      "leptris_value": 2.18,
-      "unit": "ms",
-      "ratio": 3.92,
-      "status": "win",
-      "competitor_value": 8.55
-    },
-    {
-      "tech": "toml",
-      "operation": "dump-deep-tables",
-      "operation_label": "Dump — deep tables",
-      "competitor": "smol-toml",
-      "competitor_version": "1.9.1",
-      "leptris_value": 2.18,
-      "unit": "ms",
-      "ratio": 1.71,
-      "status": "win",
-      "competitor_value": 3.73
-    },
-    {
-      "tech": "toml",
-      "operation": "dump-deep-tables",
-      "operation_label": "Dump — deep tables",
-      "competitor": "@ltd/j-toml",
-      "competitor_version": "1.38.0",
-      "leptris_value": 2.18,
-      "unit": "ms",
-      "ratio": 52.09,
-      "status": "win",
-      "competitor_value": 113.56
-    },
-    {
-      "tech": "toml",
-      "operation": "dump-mixed",
-      "operation_label": "Dump — mixed",
-      "competitor": "@iarna/toml",
-      "competitor_version": "2.2.5",
-      "leptris_value": 5.71,
+      "leptris_value": 1.34,
       "unit": "ms",
       "ratio": 4.27,
       "status": "win",
-      "competitor_value": 24.38
+      "competitor_value": 5.72
+    },
+    {
+      "tech": "toml",
+      "operation": "dump-deep-tables",
+      "operation_label": "Dump — deep tables",
+      "competitor": "smol-toml",
+      "competitor_version": "1.9.1",
+      "leptris_value": 1.34,
+      "unit": "ms",
+      "ratio": 1.99,
+      "status": "win",
+      "competitor_value": 2.66
+    },
+    {
+      "tech": "toml",
+      "operation": "dump-deep-tables",
+      "operation_label": "Dump — deep tables",
+      "competitor": "@ltd/j-toml",
+      "competitor_version": "1.38.0",
+      "leptris_value": 1.34,
+      "unit": "ms",
+      "ratio": 51.85,
+      "status": "win",
+      "competitor_value": 69.48
+    },
+    {
+      "tech": "toml",
+      "operation": "dump-mixed",
+      "operation_label": "Dump — mixed",
+      "competitor": "@iarna/toml",
+      "competitor_version": "2.2.5",
+      "leptris_value": 3.51,
+      "unit": "ms",
+      "ratio": 4.26,
+      "status": "win",
+      "competitor_value": 14.97
     },
     {
       "tech": "toml",
@@ -452,11 +452,11 @@
       "operation_label": "Dump — mixed",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 5.71,
+      "leptris_value": 3.51,
       "unit": "ms",
-      "ratio": 1.73,
+      "ratio": 1.93,
       "status": "win",
-      "competitor_value": 9.87
+      "competitor_value": 6.79
     },
     {
       "tech": "toml",
@@ -464,11 +464,11 @@
       "operation_label": "Dump — mixed",
       "competitor": "@ltd/j-toml",
       "competitor_version": "1.38.0",
-      "leptris_value": 5.71,
+      "leptris_value": 3.51,
       "unit": "ms",
-      "ratio": 35.62,
+      "ratio": 38.12,
       "status": "win",
-      "competitor_value": 203.4
+      "competitor_value": 133.79
     },
     {
       "tech": "toml",
@@ -476,11 +476,11 @@
       "operation_label": "Dump — scalar float",
       "competitor": "@iarna/toml",
       "competitor_version": "2.2.5",
-      "leptris_value": 25.92,
+      "leptris_value": 19.54,
       "unit": "ms",
-      "ratio": 3.92,
+      "ratio": 3.93,
       "status": "win",
-      "competitor_value": 101.7
+      "competitor_value": 76.7
     },
     {
       "tech": "toml",
@@ -488,11 +488,11 @@
       "operation_label": "Dump — scalar float",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 25.92,
+      "leptris_value": 19.54,
       "unit": "ms",
-      "ratio": 1.02,
+      "ratio": 1.06,
       "status": "win",
-      "competitor_value": 26.52
+      "competitor_value": 20.63
     },
     {
       "tech": "toml",
@@ -500,11 +500,11 @@
       "operation_label": "Dump — scalar float",
       "competitor": "@ltd/j-toml",
       "competitor_version": "1.38.0",
-      "leptris_value": 25.92,
+      "leptris_value": 19.54,
       "unit": "ms",
-      "ratio": 2.0,
+      "ratio": 1.77,
       "status": "win",
-      "competitor_value": 51.95
+      "competitor_value": 34.51
     },
     {
       "tech": "toml",
@@ -512,11 +512,11 @@
       "operation_label": "Dump — scalar int",
       "competitor": "@iarna/toml",
       "competitor_version": "2.2.5",
-      "leptris_value": 20.31,
+      "leptris_value": 16.31,
       "unit": "ms",
-      "ratio": 4.69,
+      "ratio": 4.58,
       "status": "win",
-      "competitor_value": 95.24
+      "competitor_value": 74.68
     },
     {
       "tech": "toml",
@@ -524,11 +524,11 @@
       "operation_label": "Dump — scalar int",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 20.31,
+      "leptris_value": 16.31,
       "unit": "ms",
-      "ratio": 1.25,
+      "ratio": 1.22,
       "status": "win",
-      "competitor_value": 25.33
+      "competitor_value": 19.82
     },
     {
       "tech": "toml",
@@ -536,11 +536,11 @@
       "operation_label": "Dump — scalar int",
       "competitor": "@ltd/j-toml",
       "competitor_version": "1.38.0",
-      "leptris_value": 20.31,
+      "leptris_value": 16.31,
       "unit": "ms",
-      "ratio": 2.66,
+      "ratio": 2.19,
       "status": "win",
-      "competitor_value": 54.08
+      "competitor_value": 35.8
     },
     {
       "tech": "toml",
@@ -548,11 +548,11 @@
       "operation_label": "Dump — scalar string",
       "competitor": "@iarna/toml",
       "competitor_version": "2.2.5",
-      "leptris_value": 14.03,
+      "leptris_value": 10.89,
       "unit": "ms",
-      "ratio": 3.31,
+      "ratio": 3.42,
       "status": "win",
-      "competitor_value": 46.48
+      "competitor_value": 37.22
     },
     {
       "tech": "toml",
@@ -560,11 +560,11 @@
       "operation_label": "Dump — scalar string",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 14.03,
+      "leptris_value": 10.89,
       "unit": "ms",
-      "ratio": 1.08,
+      "ratio": 1.03,
       "status": "win",
-      "competitor_value": 15.11
+      "competitor_value": 11.2
     },
     {
       "tech": "toml",
@@ -572,11 +572,11 @@
       "operation_label": "Dump — scalar string",
       "competitor": "@ltd/j-toml",
       "competitor_version": "1.38.0",
-      "leptris_value": 14.03,
+      "leptris_value": 10.89,
       "unit": "ms",
-      "ratio": 1.3,
+      "ratio": 1.21,
       "status": "win",
-      "competitor_value": 18.17
+      "competitor_value": 13.21
     },
     {
       "tech": "toml",
@@ -584,11 +584,11 @@
       "operation_label": "Dump — table heavy",
       "competitor": "@iarna/toml",
       "competitor_version": "2.2.5",
-      "leptris_value": 14.84,
+      "leptris_value": 10.16,
       "unit": "ms",
-      "ratio": 3.89,
+      "ratio": 3.6,
       "status": "win",
-      "competitor_value": 57.77
+      "competitor_value": 36.55
     },
     {
       "tech": "toml",
@@ -596,11 +596,11 @@
       "operation_label": "Dump — table heavy",
       "competitor": "smol-toml",
       "competitor_version": "1.9.1",
-      "leptris_value": 14.84,
+      "leptris_value": 10.16,
       "unit": "ms",
-      "ratio": 1.76,
+      "ratio": 1.61,
       "status": "win",
-      "competitor_value": 26.12
+      "competitor_value": 16.32
     },
     {
       "tech": "toml",
@@ -608,11 +608,11 @@
       "operation_label": "Dump — table heavy",
       "competitor": "@ltd/j-toml",
       "competitor_version": "1.38.0",
-      "leptris_value": 14.84,
+      "leptris_value": 10.16,
       "unit": "ms",
-      "ratio": 28.82,
+      "ratio": 25.95,
       "status": "win",
-      "competitor_value": 427.74
+      "competitor_value": 263.65
     }
   ]
 }
