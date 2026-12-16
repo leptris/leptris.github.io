@@ -28,10 +28,10 @@ export const SITE = {
 export const VERSIONS = {
   lib: '1.9.469',
   libDate: '2026-12-12',
-  gem: '1.9.470.1',
-  gemDate: '2026-12-15',
-  py: '1.9.470.0',
-  pyDate: '2026-12-15',
+  gem: '1.10.1.0',
+  gemDate: '2026-12-16',
+  py: '1.10.1.0',
+  pyDate: '2026-12-16',
   toml: '0.3.38',
   tomlDate: '2026-12-16',
   tomlRuby: '0.3.38.0',
@@ -45,7 +45,7 @@ export const VERSIONS = {
   yaml: '0.6.114',
   yamlDate: '2026-12-14',
   yamlRuby: '0.6.114.0',
-  yamlRubyDate: '2026-12-14',
+  yamlRubyDate: '2026-12-16',
   yamlPy: '0.6.114.0',
   yamlPyDate: '2026-12-14',
 } as const;
