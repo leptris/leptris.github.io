@@ -1,17 +1,17 @@
 {
   "schema_version": 1,
-  "id": "html-c-2026-12-14",
+  "id": "html-c-2026-12-19",
   "language": "c",
   "subject": {
     "name": "libleptris",
-    "version": "1.10.0"
+    "version": "1.10.3"
   },
   "harness": {
     "label": "WHATWG HTML parse — bench_html_parse vs nokogiri (in-process libxml2), byte-identical pages",
     "url": "https://github.com/leptris/leptris/tree/main/benchmarks/html"
   },
   "machine": "Apple M1 Max, macOS 14.1.1, arm64",
-  "date": "2026-12-14",
+  "date": "2026-12-19",
   "stat": "best of 9 (nokogiri verified via process CPU time)",
   "results": [
     {
@@ -19,25 +19,25 @@
       "operation": "parse-realistic-450k",
       "operation_label": "WHATWG parse — realistic 450 KB page",
       "competitor": "nokogiri",
-      "competitor_version": "1.19.4 (in-process libxml2 HTML)",
-      "leptris_value": 11640,
-      "competitor_value": 15475,
+      "competitor_version": "1.19.7 (in-process libxml2 HTML)",
+      "leptris_value": 10171,
+      "competitor_value": 13507,
       "unit": "µs",
       "ratio": 1.33,
-      "status": "win",
-      "note": "was published parity (1.05x); arena-span sizing and tag-id walks moved it to a 1.33x win"
+      "status": "win"
     },
     {
       "tech": "html",
       "operation": "parse-entity-laden-1329k",
       "operation_label": "WHATWG parse — entity-laden 1.3 MB page",
       "competitor": "nokogiri",
-      "competitor_version": "1.19.4 (in-process libxml2 HTML)",
-      "leptris_value": 46311,
-      "competitor_value": 49045,
+      "competitor_version": "1.19.7 (in-process libxml2 HTML)",
+      "leptris_value": 16371,
+      "competitor_value": 42618,
       "unit": "µs",
-      "ratio": 1.06,
-      "status": "parity"
+      "ratio": 2.6,
+      "status": "win",
+      "note": "was 1.06 parity on 1.10.0; now 2.60x (nokogiri 42.6 ms vs leptris 16.4 ms)"
     }
   ]
 }

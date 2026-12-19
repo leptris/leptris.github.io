@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "id": "xml-c-matrix-2026-12-14",
+  "id": "xml-c-matrix-2026-12-19",
   "language": "c",
   "subject": {
     "name": "libleptris",
-    "version": "1.10.0"
+    "version": "1.10.3"
   },
   "harness": {
     "label": "bench_matrix — same fixtures, same iteration protocol, all three libraries",
     "url": "https://github.com/leptris/leptris/tree/main/benchmarks/matrix"
   },
   "machine": "Apple M1 Max, macOS 14.1.1, arm64",
-  "date": "2026-12-14",
-  "stat": "min of 9 (Release + LTO)",
+  "date": "2026-12-19",
+  "stat": "min of 3 runs × 120 iterations (Release + LTO)",
   "results": [
     {
       "tech": "xml",
@@ -20,10 +20,10 @@
       "operation_label": "DOM parse — text-heavy 2 MB",
       "competitor": "pugixml",
       "competitor_version": "1.16",
-      "leptris_value": 339,
-      "competitor_value": 751,
+      "leptris_value": 317.8,
+      "competitor_value": 651.1,
       "unit": "µs",
-      "ratio": 2.22,
+      "ratio": 2.05,
       "status": "win"
     },
     {
@@ -32,10 +32,10 @@
       "operation_label": "DOM parse — text-heavy 2 MB",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 339,
-      "competitor_value": 1206,
+      "leptris_value": 317.8,
+      "competitor_value": 915.3,
       "unit": "µs",
-      "ratio": 3.56,
+      "ratio": 2.88,
       "status": "win"
     },
     {
@@ -44,12 +44,11 @@
       "operation_label": "DOM parse — attr-heavy (5k attrs, 559 KB)",
       "competitor": "pugixml",
       "competitor_version": "1.16",
-      "leptris_value": 439,
-      "competitor_value": 445,
+      "leptris_value": 416.3,
+      "competitor_value": 411.9,
       "unit": "µs",
-      "ratio": 1.01,
-      "status": "parity",
-      "note": "was the worst published row (2070 vs 417, 0.20x) — the page-loop attr delegation closed it to parity"
+      "ratio": 0.99,
+      "status": "parity"
     },
     {
       "tech": "xml",
@@ -57,10 +56,10 @@
       "operation_label": "DOM parse — attr-heavy (5k attrs, 559 KB)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 439,
-      "competitor_value": 10322,
+      "leptris_value": 416.3,
+      "competitor_value": 8438.8,
       "unit": "µs",
-      "ratio": 23.51,
+      "ratio": 20.27,
       "status": "win"
     },
     {
@@ -69,12 +68,11 @@
       "operation_label": "DOM parse — pretty-printed 1 MB",
       "competitor": "pugixml",
       "competitor_version": "1.16",
-      "leptris_value": 1292,
-      "competitor_value": 3110,
+      "leptris_value": 1194.2,
+      "competitor_value": 2014.4,
       "unit": "µs",
-      "ratio": 2.41,
-      "status": "win",
-      "note": "was a published 0.50x loss; the page loop flipped it to a 2.4x win"
+      "ratio": 1.69,
+      "status": "win"
     },
     {
       "tech": "xml",
@@ -82,10 +80,10 @@
       "operation_label": "DOM parse — pretty-printed 1 MB",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 1292,
-      "competitor_value": 30811,
+      "leptris_value": 1194.2,
+      "competitor_value": 24765.9,
       "unit": "µs",
-      "ratio": 23.85,
+      "ratio": 20.74,
       "status": "win"
     },
     {
@@ -94,12 +92,11 @@
       "operation_label": "DOM parse — catalog (5000 items, 367 KB)",
       "competitor": "pugixml",
       "competitor_version": "1.16",
-      "leptris_value": 299,
-      "competitor_value": 368,
+      "leptris_value": 288.8,
+      "competitor_value": 348.8,
       "unit": "µs",
-      "ratio": 1.23,
-      "status": "win",
-      "note": "was a published 0.66x loss; the page loop flipped it ahead"
+      "ratio": 1.21,
+      "status": "win"
     },
     {
       "tech": "xml",
@@ -107,10 +104,10 @@
       "operation_label": "DOM parse — catalog (5000 items, 367 KB)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 299,
-      "competitor_value": 4319,
+      "leptris_value": 288.8,
+      "competitor_value": 3766.0,
       "unit": "µs",
-      "ratio": 14.44,
+      "ratio": 13.04,
       "status": "win"
     },
     {
@@ -119,10 +116,10 @@
       "operation_label": "SAX parse — text-heavy 2 MB",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 90,
-      "competitor_value": 1173,
+      "leptris_value": 86.4,
+      "competitor_value": 866.5,
       "unit": "µs",
-      "ratio": 13.03,
+      "ratio": 10.03,
       "status": "win"
     },
     {
@@ -131,12 +128,11 @@
       "operation_label": "SAX parse — attr-heavy (5k attrs)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 1145,
-      "competitor_value": 2632,
+      "leptris_value": 1077.9,
+      "competitor_value": 2316.9,
       "unit": "µs",
-      "ratio": 2.3,
-      "status": "win",
-      "note": "was a published 0.77x loss; the one-shot SAX path flipped it to a 2.3x win"
+      "ratio": 2.15,
+      "status": "win"
     },
     {
       "tech": "xml",
@@ -144,10 +140,10 @@
       "operation_label": "SAX parse — pretty-printed 1 MB",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 2204,
-      "competitor_value": 7386,
+      "leptris_value": 2073.5,
+      "competitor_value": 5999.2,
       "unit": "µs",
-      "ratio": 3.35,
+      "ratio": 2.89,
       "status": "win"
     },
     {
@@ -156,10 +152,10 @@
       "operation_label": "SAX parse — catalog (5000 items)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 560,
-      "competitor_value": 1352,
+      "leptris_value": 537.7,
+      "competitor_value": 1177.3,
       "unit": "µs",
-      "ratio": 2.41,
+      "ratio": 2.19,
       "status": "win"
     },
     {
@@ -168,10 +164,10 @@
       "operation_label": "Serialize — attr-heavy 559 KB",
       "competitor": "pugixml",
       "competitor_version": "1.16",
-      "leptris_value": 546,
-      "competitor_value": 756,
+      "leptris_value": 472.5,
+      "competitor_value": 624.0,
       "unit": "µs",
-      "ratio": 1.38,
+      "ratio": 1.32,
       "status": "win"
     },
     {
@@ -180,12 +176,11 @@
       "operation_label": "Serialize — text-heavy 2 MB",
       "competitor": "pugixml",
       "competitor_version": "1.16",
-      "leptris_value": 331,
-      "competitor_value": 688,
+      "leptris_value": 320.1,
+      "competitor_value": 652.5,
       "unit": "µs",
-      "ratio": 2.08,
-      "status": "win",
-      "note": "was a published 0.61x loss; the compact serializer flipped it to a 2.1x win"
+      "ratio": 2.04,
+      "status": "win"
     },
     {
       "tech": "xml",
@@ -193,12 +188,11 @@
       "operation_label": "Append 10,000 children",
       "competitor": "pugixml",
       "competitor_version": "1.16",
-      "leptris_value": 126,
-      "competitor_value": 124,
+      "leptris_value": 110.2,
+      "competitor_value": 118.4,
       "unit": "µs",
-      "ratio": 0.98,
-      "status": "parity",
-      "note": "was a published 0.32x loss; the fused create_child splice closed it to parity"
+      "ratio": 1.07,
+      "status": "win"
     },
     {
       "tech": "xml",
@@ -206,10 +200,10 @@
       "operation_label": "Append 10,000 children",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 126,
-      "competitor_value": 631,
+      "leptris_value": 110.2,
+      "competitor_value": 559.8,
       "unit": "µs",
-      "ratio": 5.01,
+      "ratio": 5.08,
       "status": "win"
     },
     {
@@ -218,12 +212,11 @@
       "operation_label": "Set 2,000 attributes (duplicate-rejecting)",
       "competitor": "pugixml",
       "competitor_version": "1.16",
-      "leptris_value": 230,
-      "competitor_value": 215,
+      "leptris_value": 201.7,
+      "competitor_value": 204.1,
       "unit": "µs",
-      "ratio": 0.93,
-      "status": "parity",
-      "note": "was a published 0.41x loss; closed to parity"
+      "ratio": 1.01,
+      "status": "win"
     },
     {
       "tech": "xml",
@@ -231,10 +224,10 @@
       "operation_label": "Set 2,000 attributes (duplicate-rejecting)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 230,
-      "competitor_value": 9387,
+      "leptris_value": 201.7,
+      "competitor_value": 9387.0,
       "unit": "µs",
-      "ratio": 40.81,
+      "ratio": 46.54,
       "status": "win"
     }
   ]
