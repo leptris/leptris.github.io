@@ -28,7 +28,7 @@ export const SITE = {
 export const VERSIONS = {
   lib: '1.10.8',
   libDate: '2026-12-21',
-  gem: '1.10.8.1',
+  gem: '1.10.8.2',
   gemDate: '2026-12-21',
   py: '1.10.8.0',
   pyDate: '2026-12-21',
@@ -42,12 +42,12 @@ export const VERSIONS = {
   tomlJsDate: '2026-12-21',
   tomlRs: '0.4.6',
   tomlRsDate: '2026-12-21',
-  yaml: '0.6.114',
-  yamlDate: '2026-12-14',
-  yamlRuby: '0.6.114.0',
-  yamlRubyDate: '2026-12-16',
-  yamlPy: '0.6.114.0',
-  yamlPyDate: '2026-12-14',
+  yaml: '0.6.115',
+  yamlDate: '2026-12-21',
+  yamlRuby: '0.6.115.0',
+  yamlRubyDate: '2026-12-21',
+  yamlPy: '0.6.115.0',
+  yamlPyDate: '2026-12-21',
 } as const;
 
 export interface NavEntry {
