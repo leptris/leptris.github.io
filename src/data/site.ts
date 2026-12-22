@@ -124,12 +124,12 @@ export const DOCS_NAV: DocsEntry[] = [
   {
     href: '/docs/teptris-ruby',
     label: 'Teptris — Ruby',
-    blurb: 'The teptris gem — tomlib-shaped TOML with Time/Date datetimes, batch, lazy, schema plans.',
+    blurb: 'The teptris gem — tomlib-shaped TOML with Time/Date datetimes, Ractor-safe, batch, lazy, schema plans.',
   },
   {
     href: '/docs/teptris-python',
     label: 'Teptris — Python',
-    blurb: 'The teptris package — tomllib-shaped loads/dumps, abi3 wheels, batch and lazy paths.',
+    blurb: 'The teptris package — tomllib-shaped loads/dumps, version-specific wheels (macOS universal2, manylinux2014, musllinux_1_2), batch and lazy paths.',
   },
   {
     href: '/docs/teptris-javascript',
@@ -139,7 +139,7 @@ export const DOCS_NAV: DocsEntry[] = [
   {
     href: '/docs/teptris-rust',
     label: 'Teptris — Rust',
-    blurb: 'The teptris crate — hand-maintained FFI over the C engine, 9/9 loads at 2.2–10.9× the toml crate.',
+    blurb: 'The teptris crate — hand-maintained FFI over the C engine (or vendored), dump_with emit options, 9/9 loads at 2.2–10.9× the toml crate.',
   },
   {
     href: '/docs/teptris-schema',

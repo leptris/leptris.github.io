@@ -16,7 +16,7 @@ const tabs = [
 teptris_document *doc = NULL;
 if (teptris_parse(data, len, NULL, &doc) != TEPTRIS_OK) {
     const teptris_error *e = teptris_document_error(doc);
-    /* e->line, e->column (1-based), e->message */
+    /* e->line, e->column, e->start_offset/end_offset */
 }
 const teptris_node *v = teptris_node_table_get(
     teptris_document_root(doc), "key", 3);   /* zero-copy view */
@@ -44,6 +44,7 @@ begin
   Teptris::TOML.load("a = [1,")
 rescue Teptris::ParseError => e
   [e.line, e.column]                  # [1, 8]
+  e.span                              # (start, end) byte offsets
 end`,
       'ruby',
     ),
@@ -61,7 +62,8 @@ teptris.dumps(doc)                    # canonical TOML, 11.1-32.4x tomli_w
 try:
     teptris.loads("a = [1,")
 except teptris.TOMLDecodeError as e:
-    e.lineno, e.colno                 # the tomllib attributes`,
+    e.lineno, e.colno                 # the tomllib attributes
+    e.span                            # (start, end) byte offsets`,
       'python',
     ),
   },
@@ -154,7 +156,7 @@ $ teptris validate broken.toml     # exit 1 with line:col on error`,
       <div class="stat"><span class="n" data-count="720" data-suffix="/720">0/720</span><span class="l">toml-test, the 1.1 view</span></div>
       <div class="stat"><span class="n" data-count="4.07" data-suffix="×">0×</span><span class="l">mixed shape vs tomlc17, run 7</span></div>
       <div class="stat"><span class="n" data-count="6.38" data-suffix="×">0×</span><span class="l">table-heavy vs cpptoml, run 7</span></div>
-      <div class="stat"><span class="n" data-count="10" data-suffix="+">0+</span><span class="l">prebuilt platform gems, per Ruby minor</span></div>
+      <div class="stat"><span class="n" data-count="15" data-suffix="">0</span><span class="l">published gems — 14 platforms + source</span></div>
       <div class="stat"><span class="n" data-raw="zero">zero</span><span class="l">required runtime dependencies</span></div>
     </div>
   </div>
@@ -208,13 +210,19 @@ $ teptris validate broken.toml     # exit 1 with line:col on error`,
           </p>
         </div>
         <div class="feat feat-speed reveal" data-d="3">
-          <span class="big">10+<small> prebuilt gem rows · 12 abi3 wheels</small></span>
+          <span class="big">15<small> published gems · 50 wheels + sdist</small></span>
           <h3>Packaging that installs</h3>
           <p>
             Ruby: fat platform gems with one extension per Ruby minor
             (3.0–4.0), qemu-built 32-bit ARM, big-endian s390x and ppc64le —
-            the engine source rides every gem. Python: <code>cp310-cp314</code> + <code>cp39-abi3</code>
-            wheels for every CPython ≥ 3.9. C: <code>cmake --install</code>,
+            the engine source rides every gem. Python: version-specific
+            <code>cp310–cp314</code> (+ free-threaded <code>cp314t</code>)
+            wheels on the semalume platform matrix — manylinux2014 x86_64,
+            aarch64, armv7l, i686, ppc64le, s390x; musllinux_1_2 x86_64,
+            aarch64, armv7l, i686; macOS universal2; Windows win32, amd64,
+            arm64 (+ a riscv64 cp312 cell); CPython ≥ 3.10. Rust:
+            <code>cargo add teptris --features vendored</code> compiles the
+            checked-in engine snapshot. C: <code>cmake --install</code>,
             pkg-config and a <code>teptris::</code> CMake export.
           </p>
         </div>
@@ -244,19 +252,24 @@ $ teptris validate broken.toml     # exit 1 with line:col on error`,
   <section class="sec-alt sec-tint-rose" id="install">
     <div class="wrap">
       <p class="sec-label reveal" data-num="03">The chase begins</p>
-      <h2 class="sec-title reveal">Install, <em>three ways</em></h2>
+      <h2 class="sec-title reveal">Install, <em>four ways</em></h2>
       <div class="reveal" data-d="1">
         <table class="doc-table">
           <tr><th>surface</th><th>command</th><th>what you get</th></tr>
           <tr>
             <td>Ruby</td>
             <td><code>gem install teptris</code></td>
-            <td class="note">a prebuilt platform gem where one exists — otherwise the source gem compiles the vendored engine loudly</td>
+            <td class="note">a prebuilt platform gem where one exists (14 platforms, Ruby 3.0–4.0) — otherwise the source gem compiles the vendored engine loudly</td>
           </tr>
           <tr>
             <td>Python</td>
             <td><code>pip install teptris</code></td>
-            <td class="note">a self-contained wheel (version-specific cp310-cp314 or cp39-abi3) — engine statically linked, PGO-built, CPython ≥ 3.9</td>
+            <td class="note">a self-contained wheel (version-specific cp310–cp314 + cp314t; macOS universal2, manylinux2014, musllinux_1_2, Windows) — engine statically linked, PGO-built, CPython ≥ 3.10</td>
+          </tr>
+          <tr>
+            <td>Rust</td>
+            <td><code>cargo add teptris</code></td>
+            <td class="note">hand-maintained FFI over the engine — links the installed libteptris, or builds the checked-in snapshot statically with <code>--features vendored</code></td>
           </tr>
           <tr>
             <td>C</td>
