@@ -8,7 +8,7 @@ import { SITE, VERSIONS } from '~/data/site';
 
 <BaseLayout
   title="Teptris Python — TOML docs"
-  description="The teptris package: tomllib-shaped TOML for Python over libteptris — loads/dumps, TOMLDecodeError with positions, abi3 wheels, loads_batch, loads_lazy with LazyNode, typed (PEP 561), Descriptor planned-key materialization."
+  description="The teptris package: tomllib-shaped TOML for Python over libteptris — loads/dumps, TOMLDecodeError with positions and byte spans, version-specific wheels, loads_batch, loads_lazy with LazyNode, typed (PEP 561), Descriptor planned-key materialization."
 >
   <DocsShell
     crumb="Teptris — Python"
@@ -18,18 +18,19 @@ import { SITE, VERSIONS } from '~/data/site';
     <h2 id="install">Installation</h2>
     <CodeBlock lang="bash" code={`pip install teptris`} />
     <p>
-      <code>pip</code> resolves a wheel for your platform —
-      manylinux/musllinux x86_64, aarch64, armv7l, ppc64le, s390x,
-      riscv64 and i686 (the emulated legs build under qemu or 32-bit
-      containers), macOS arm64 and x86_64, and Windows AMD64, ARM64
-      and 32-bit x86. CPython 3.10–3.14 gets a version-specific wheel
-      (PGO-built, with the datetime C-API fast paths; a cp314t
-      free-threaded wheel ships on every native platform), and a
-      cp312 wheel covers the emulated arches. The extension statically links the
-      engine, so each wheel is a single self-contained module. Every
-      other platform installs the sdist, which vendors the engine and
-      compiles it with the installing interpreter&rsquo;s compiler — a
-      C compiler is required, and the build fails loudly without one.
+      <code>pip</code> resolves a version-specific wheel (CPython
+      3.10–3.14, plus free-threaded cp314t on the primary arches) on the
+      semalume platform matrix: manylinux2014 x86_64, aarch64, armv7l,
+      i686, ppc64le and s390x; musllinux_1_2 x86_64, aarch64, armv7l and
+      i686; macOS universal2 (arm64 + x86_64 in one wheel); Windows
+      win_amd64, win_arm64 and win32 (plus a cp312 manylinux riscv64
+      cell). The emulated arches and win32 ship a cp312 wheel; every wheel
+      is PGO-built with the datetime C-API fast paths, and the extension
+      statically links the engine, so each is a single self-contained
+      module. Every other platform installs the sdist, which vendors the
+      engine and compiles it with the installing interpreter&rsquo;s
+      compiler — a C compiler is required, and the build fails loudly
+      without one.
     </p>
     <Callout kind="note">
       <p>
@@ -91,7 +92,7 @@ except teptris.TOMLDecodeError as e:
       materialize through the C datetime API directly — no generic-call
       machinery — with one cached <code>timezone</code> per offset;
       measured <strong>&minus;56%</strong> on datetime-heavy loads and
-      <strong>&minus;72%</strong> on dumps against the abi3 path.
+      <strong>&minus;72%</strong> on dumps against the earlier generic-call path.
     </p>
 
     <h2 id="batch">Many documents — loads_batch</h2>
