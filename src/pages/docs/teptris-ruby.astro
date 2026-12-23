@@ -27,6 +27,13 @@ import { SITE, VERSIONS } from '~/data/site';
       vendored engine with the installing Ruby&rsquo;s own toolchain — a C
       compiler is required, and the install fails loudly without one.
     </p>
+    <p>
+      The one runtime dependency is <code>yeptris</code> (the family&rsquo;s
+      YAML+JSON engine): schema validation reads its violations JSON through
+      <code>Yeptris::JSON</code> — no <code>json</code> gem. Every platform
+      above has a yeptris gem except <code>s390x-linux-musl</code>, where
+      yeptris and <code>ffi</code> build from source at install.
+    </p>
     <Callout kind="note">
       <p>
         Every prebuilt gem also carries the <strong>full engine source</strong>
@@ -46,8 +53,8 @@ Teptris::TOML.load("title = \\"teptris\\"\\n[owner]\\nname = \\"t\\"\\n")
 
 Teptris::TOML.dump({"title" => "teptris", "owner" => {"name" => "t"}})
 
-require "json"
-JSON.parse(Teptris::TOML.dump_json_natural({"pi" => 3.5, "at" => Time.utc(2026, 10, 9)}))
+require "yeptris/json"
+Yeptris::JSON.load(Teptris::TOML.dump_json_natural({"pi" => 3.5, "at" => Time.utc(2026, 10, 9)}))
 # the host JSON view: real numbers, booleans, RFC 3339 datetime
 # strings, non-finite floats as null (nan/inf -> nil-rendered null)
 
