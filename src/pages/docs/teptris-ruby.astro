@@ -28,6 +28,13 @@ import { SITE, VERSIONS } from '~/data/site';
       compiler is required, and the install fails loudly without one.
     </p>
     <p>
+      The glibc platform gems are named <code>*-linux-gnu</code>
+      (<code>x86_64-linux-gnu</code>, <code>aarch64-linux-gnu</code>,
+      <code>arm-linux-gnu</code>, <code>powerpc64le-linux-gnu</code>,
+      <code>s390x-linux-gnu</code>) so a musl ruby matches only its musl
+      gem — a bare <code>-linux</code> platform also matches musl locals.
+    </p>
+    <p>
       The one runtime dependency is <code>yeptris</code> (the family&rsquo;s
       YAML+JSON engine): schema validation reads its violations JSON through
       <code>Yeptris::JSON</code> — no <code>json</code> gem. Every platform
