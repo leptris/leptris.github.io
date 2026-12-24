@@ -26,12 +26,12 @@ export const SITE = {
 } as const;
 
 export const VERSIONS = {
-  lib: '1.10.10',
-  libDate: '2026-12-23',
-  gem: '1.10.10.0',
-  gemDate: '2026-12-23',
-  py: '1.10.10.0',
-  pyDate: '2026-12-23',
+  lib: '1.10.11',
+  libDate: '2026-12-24',
+  gem: '1.10.11.0',
+  gemDate: '2026-12-24',
+  py: '1.10.11.0',
+  pyDate: '2026-12-24',
   toml: '0.3.39',
   tomlDate: '2026-12-21',
   tomlRuby: '0.3.39.3',
