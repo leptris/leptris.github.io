@@ -60,6 +60,8 @@ jobs:
             }
             check "leptris (rubygems)" "$(site gem)"     "$(reg_gem leptris)"
             check "leptris (pypi)"     "$(site py)"      "$(reg_pypi leptris)"
+            check "leptris rs (crates)" "$(site rs)"     "$(reg_crates leptris)"
+            check "leptris ts (npm)"   "$(site js)"      "$(reg_npm leptris)"
             check "teptris ruby"       "$(site tomlRuby)" "$(reg_gem teptris)"
             check "teptris py"         "$(site tomlPy)"   "$(reg_pypi teptris)"
             check "teptris ts (npm)"   "$(site tomlJs)"   "$(reg_npm teptris)"
@@ -68,6 +70,8 @@ jobs:
             check "yeptris engine (release)" "$(site yaml)" "$(reg_yaml_engine)"
             check "yeptris ruby (rubygems)"  "$(site yamlRuby)" "$(reg_gem yeptris)"
             check "yeptris py (pypi)"        "$(site yamlPy)"   "$(reg_pypi yeptris)"
+            check "yeptris rs (crates)"      "$(site yamlRs)"   "$(reg_crates yeptris)"
+            check "yeptris ts (npm)"         "$(site yamlJs)"   "$(reg_npm yeptris)"
             echo "DRIFT"
           } > drift.txt
           cat drift.txt
@@ -124,14 +128,24 @@ jobs:
                        "Authorization": "Bearer " + os.environ["GH_TOKEN"]}), timeout=30))
           yeng_ver = yeng["tag_name"].lstrip("v")
           yeng_date = yeng["published_at"][:10]
+          lrs = get("https://crates.io/api/v1/crates/leptris")["crate"]
+          lrs_ver, lrs_date = lrs["max_stable_version"], lrs["updated_at"][:10]
+          ljs = sh("npm", "view", "leptris", "version")
+          ljs_date = json.loads(sh("npm", "view", "leptris", "time", "--json"))[ljs][:10]
+          ycrs = get("https://crates.io/api/v1/crates/yeptris")["crate"]
+          ycrs_ver, ycrs_date = ycrs["max_stable_version"], ycrs["updated_at"][:10]
+          yjs = sh("npm", "view", "yeptris", "version")
+          yjs_date = json.loads(sh("npm", "view", "yeptris", "time", "--json"))[yjs][:10]
 
           updates = {
               "gem": (gem, gem_date), "py": (py, py_date),
+              "rs": (lrs_ver, lrs_date), "js": (ljs, ljs_date),
               "tomlRuby": (tg, tg_date), "tomlPy": (tpy, tpy_date),
               "tomlJs": (tjs, tjs_date), "tomlRs": (trs, trs_date),
               "toml": (eng_ver, eng_date),
               "yaml": (yeng_ver, yeng_date), "yamlRuby": (yg, yg_date),
               "yamlPy": (ypv, ypv_date),
+              "yamlRs": (ycrs_ver, ycrs_date), "yamlJs": (yjs, yjs_date),
           }
           src = open("src/data/site.ts").read()
           for key, (ver, date) in updates.items():
