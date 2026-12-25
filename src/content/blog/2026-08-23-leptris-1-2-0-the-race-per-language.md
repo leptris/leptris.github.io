@@ -1,65 +1,111 @@
 ---
-title: 'leptris 1.2.0 — the race, per language'
-description: 'One C core, four language surfaces, three races. What 1.2.0 shipped, what the benchmarks say in C, Ruby, and Python — and where we still lose.'
+title: 'leptris 1.2.0 — namespace-bound XPath, four languages, one race'
+description: 'A prefix in an XPath expression now means the namespace it is bound to, not the spelling the document used. Programmatic roots are safe to attach and free, serialized namespaces survive a reparse, and the same engine ships to C, Ruby, Python and Rust.'
 pubDate: 2026-08-23
 author: 'the leptris team'
-tags: ['release', 'benchmarks']
+tags: ['release', 'xpath', 'api', 'benchmarks', 'ruby', 'python', 'rust']
 ---
 
-Three hares chase each other in a circle, sharing three ears — each hare
-looks fully equipped, yet nothing in the pattern is redundant. That image,
-from the Dunhuang cave ceilings to parish churches across Europe, is the
-design brief of this library in seven letters: **speed** in the chase,
-**containment** in the circle. Today, with libleptris and the leptris gem
-at **v1.2.0**, it's a good moment to show what that buys you in each
-language — and where it doesn't.
+leptris 1.2.0 is for anyone who queries namespaced XML, in C or through
+a binding: bind a prefix once and every prefixed name test resolves by
+*namespace*, so `//t:title` matches the element whatever prefix — or
+default namespace — the document spelled it with. The release also makes
+programmatically built roots safe to attach and free, and makes
+serialized namespace bindings survive a reparse.
 
-## What 1.2.0 shipped
+## Highlights
 
-The headline is **namespace-bound XPath**: `leptris_xpath_eval_ns` with a
-`LeptrisXPathNsSet` resolves prefixed name tests by *namespace*, so an
-element matches when it carries the bound namespace through any prefix or
-the default namespace. Alongside it: a fix for `//t:*`, which was
-namespace-blind and matched everything; serializer round-trip fixes (CDATA
-sections containing `]]>` now split the way libxml2 does, and names emit
-`prefix:name` so bindings survive a reparse); and a use-after-free on
-programmatic roots found through [moxml][moxml]'s adapter contract — the
-kind of bug you only meet when someone actually embeds you.
+- **Namespace-bound XPath** — `LeptrisXPathNsSet` plus
+  `leptris_xpath_eval_ns`: prefixed name tests compare URIs, not
+  spellings.
+- **`//t:*` is namespace-scoped** — it used to match every element in
+  the document.
+- **Programmatic roots work end to end** — `leptris_document_set_root`
+  accepts a root from `leptris_element_create`, and freeing that document
+  no longer touches freed memory.
+- **Serializer round-trips namespaces** — names emit `prefix:name`, and
+  CDATA containing `]]>` splits the way libxml2 splits it.
+- **Ruby**: `Leptris::XML::Document.create` builds an empty document with
+  its own pool — no sentinel parse — plus `Document#root=` and
+  `Attr#to_xml`.
+- **Python**: the binding has its own repository and publishes to PyPI as
+  `leptris`, with an lxml-shaped API.
 
-The Ruby gem, in lockstep, gained `Leptris::XML::Document.create` — an
-empty document with its own pool, no sentinel parse — plus `Document#root=`
-and `Attr#to_xml`. And the Python binding moved into its own home,
-[leptris-py][leptris-py], publishing to PyPI as **`leptris`** (`pip
-install leptris`) — and then, in its first real release (1.3.x), it
-adopted an **lxml-shaped API**: the Ruby binding mirrors Nokogiri, so the
-Python binding mirrors lxml; read-path code ports with an import change.
-With the Rust crate that shipped in 1.1.2, that makes four bindings over
-one ABI, every one of them gated in CI against drift from the C surface.
+## What's new
 
-## The race, per language
+### Features and API
 
-Different audiences race against different libraries, so we publish the
-numbers that way — the full detail is on [the benchmarks page][bench],
-and every number reproduces from a harness in the tree.
+C — bind the prefix, evaluate once:
+
+```c
+#include <leptris.h>
+
+LeptrisXPathNsSet ns = leptris_xpath_ns_set_new();
+leptris_xpath_ns_set_add(ns, "t", "https://example.org/types");
+
+LeptrisXPathResult titles =
+    leptris_xpath_eval_ns(doc, NULL, "//t:title", ns);
+printf("%zu titles\n", leptris_xpath_result_count(titles));
+
+leptris_xpath_result_free(titles);
+leptris_xpath_ns_set_free(ns);
+```
+
+Ruby — prefixed XPath resolves against the document's in-scope
+declarations, so no binding set is needed:
+
+```ruby
+doc = Leptris::XML.parse(xml)
+doc.xpath("//t:title")
+```
+
+Python — `find`/`findall` accept full XPath 1.0 and `xpath` takes a
+namespace map:
+
+```python
+from leptris import fromstring
+
+root = fromstring(xml)
+root.xpath("//t:title", namespaces={"t": "https://example.org/types"})
+```
+
+### Fixes
+
+- **`//t:*` selected the whole document.** Prefix-star name tests were
+  namespace-blind in both the compiler fusion and the matcher. Name tests
+  now carry their prefix and compare namespaces.
+- **A built root could not be attached.** The mutation-block fast path in
+  `leptris_element_create` skipped root-to-document registration, so
+  `leptris_document_set_root` rejected the root and detached elements
+  could not resolve their document. Found through [moxml]'s adapter
+  contract (lutaml/moxml#96).
+- **Freeing that document read freed memory.** `leptris_document_free`
+  released mutation blocks before unregistering from the root map; the
+  unregister now runs first.
+- **A reparse lost the bindings.** Element and attribute names now
+  serialize as `prefix:name`.
+
+## Performance
+
+Different audiences race different incumbents, so the matrices are
+published per language — full detail on [the benchmarks page][bench],
+every number reproducible from a harness in the tree.
 
 **C and C++ — the embedder's race**, against libxml2 (the de facto
-standard under Chrome, Firefox, and lxml) and pugixml (the C++ speed
-king): 2.5–3.6× faster SAX than libxml2, 1.4–3.6× on parse and DOM reads,
-ahead on *all ten* XPath benchmarks, and since 1.1.2, union deduplication
-is ~140× faster on large merged sets.
+standard under Chrome, Firefox and lxml) and pugixml (the C++ speed
+king): 2.5–3.6× faster SAX than libxml2, 1.4–3.6× on parse and DOM
+reads, ahead on all ten XPath benchmarks, and union deduplication ~140×
+faster on large merged sets since 1.1.2.
 
-**Ruby — the migrant's race**, against Nokogiri, Ox, and Oga. The current
-matrix: leptris wins 8 of 9 operations — 4.5× on small parses, 16× on
-medium, 18× on ID predicates, 3× on serialize — and now wins traversal
-against Nokogiri too. Ox keeps the traversal crown; its C-level walk is
-unbeaten.
+**Ruby — the migrant's race**, against Nokogiri, Ox and Oga: leptris
+wins 8 of 9 operations — 4.5× on small parses, 16× on medium, 18× on ID
+predicates, 3× on serialize — and now wins traversal against Nokogiri
+too. Ox keeps the traversal crown; its C-level walk is unbeaten.
 
-**Python — the incumbent's race**, against lxml, ElementTree, and
-minidom. The binding ships its own matrix (the Python twin of the Ruby
-harness) and runs it in CI — and the 1.4/1.5 line was aimed squarely at
-its losses: batch nodeset accessors halved plain queries, and
-engine-side subtree walks cut traversal 299 → 51 µs. Current numbers
-(leptris 1.5.0, libleptris 1.3.0, Python 3.10, arm64, lxml 6.0):
+**Python — the incumbent's race**, against lxml, ElementTree and
+minidom. The 1.4/1.5 line aimed squarely at its losses: batch nodeset
+accessors halved plain queries, and engine-side subtree walks cut
+traversal 299 → 51 µs.
 
 | operation | leptris | lxml | ElementTree | winner |
 |---|---:|---:|---:|---|
@@ -72,32 +118,41 @@ engine-side subtree walks cut traversal 299 → 51 µs. Current numbers
 | `//author \| //title` | 31.2 µs | **28.0 µs** | — | lxml |
 | traverse | 51.4 µs | 20.0 µs | **3.4 µs** | ElementTree |
 
-Six of nine, including a 26× serialize gap over the stdlib — and the
-three losses are now within striking distance, each of them cut by
-half or better since the first measurement. *(Update: as of leptris
-1.6.1, those three fell too —
-[beating lxml at everything][accel-post].)*
+Six of nine, with a 26× serialize gap over the stdlib. The three losses
+are measured and filed rather than buried — and they fell in the 1.6.x
+line: [the accelerator post][accel-post] has the final table.
 
-[accel-post]: /blog/2026-08-24-beating-lxml-at-everything/
-
-## The ledger of losses
+### The ledger of losses
 
 A speed page that only lists wins is marketing. Where leptris loses
 today, in public: attr-heavy parse is ~1.5× behind pugixml (the parse
 wall is at a compiler-global optimum — eleven failed experiments say
-so); raw child append pays 1.3× for the O(1) duplicate-rejecting
-attribute index; in Python, plain nodeset queries materialize a wrapper
-per node (`//book` loses to both lxml and ElementTree — but the batch
-accessors already cut that gap to 1.3× vs lxml) and traversal is
-per-node FFI no longer: engine-side subtree walks took it from 15×
-behind lxml to 2.6×, past minidom. Each loss has a reason and
-an owner; the tombstones of measured dead ends (32-byte split-stream
-attributes, two-pass SIMD) are in the perf ledger for anyone tempted to
-retry them.
+so), and raw child append pays 1.3× for the O(1) duplicate-rejecting
+attribute index. Each loss has a reason and an owner; the tombstones of
+measured dead ends sit in the perf ledger for anyone tempted to retry
+them. Fast as hares, contained as a circle — and when the hares stumble,
+you read about it here.
 
-Fast as hares. Contained as a circle. And when the hares stumble, you'll
-read about it here.
+## Upgrade
+
+- Engine: tag `v1.2.0` — build from source, or `vcpkg install leptris`.
+- Ruby: `gem install leptris -v 1.2.0` — in lockstep with libleptris
+  1.2.0.
+- Python: `pip install leptris` — the binding follows its own semver;
+  the 1.3.x line was the first PyPI release and adopted an lxml-shaped
+  API outright.
+- No migration work: the only behavior change is that prefixed name tests
+  which matched everything now match their namespace.
+
+## References
+
+- [The changelog](/changelog) · [the benchmarks][bench] ·
+  [XPath docs](/docs/xpath) · [Ruby docs](/docs/ruby) ·
+  [Python docs](/docs/python)
+- [lutaml/moxml#96](https://github.com/lutaml/moxml/issues/96) — the
+  adapter contract that surfaced the programmatic-root bug.
+- [libleptris 1.2.0 release notes](https://github.com/leptris/leptris/releases/tag/v1.2.0)
 
 [moxml]: https://github.com/lutaml/moxml
-[leptris-py]: https://github.com/leptris/leptris-py
 [bench]: /benchmarks
+[accel-post]: /blog/2026-08-24-beating-lxml-at-everything/

@@ -1,15 +1,43 @@
 ---
-title: 'The empty <head>: leading whitespace and the WHATWG head run'
-description: 'Whitespace between <html> and <head> moved every meta/title/link into body. Why the head/body split walk stopped on the first text node, and the marker fix.'
+title: 'leptris 1.10.7 — pretty-printed HTML keeps its head'
+description: 'A newline between the html and head tags emptied the head and pushed every meta, title and link into body. The WHATWG head/body split now follows the spec whitespace rules, so pretty-printed documents parse like their minified twins.'
 pubDate: 2026-12-21
 author: 'the leptris team'
-tags: ['release', 'correctness', 'html']
+tags: ['release', 'html', 'correctness', 'conformance']
 ---
 
-leptris-ruby#729 showed a surprising serialization: a pretty-printed
-HTML document in WHATWG mode came back with an empty `<head>` and its
-`<meta>`, `<title>` and links inside `<body>`. Remove the newlines and
-the same document parsed correctly.
+1.10.7 fixes a WHATWG-mode parsing bug that looks like a data-loss bug: a
+pretty-printed HTML document came back with an empty `<head>` and all of
+its metadata inside `<body>`. Remove the newlines and the same document
+parsed correctly, which is why it survived so long.
+
+## Highlights
+
+- **Pretty-printed documents keep their head** — `<meta>`, `<title>` and
+  links stay where the document put them.
+- **Whitespace follows the spec** — "before head" whitespace is ignored,
+  "in head" whitespace starts the head run (WHATWG 13.2.6.4.1 /
+  13.2.6.4.4).
+- **Explicit `<html>` documents split correctly** — the split markers
+  record the html element's child chain instead of the element itself.
+- **`</head>` and `</html>` no longer clobber markers** — they set them.
+- **No corpus movement** — html5lib stays 1555 pass / 0 fail.
+
+## What changed
+
+### Fixes
+
+- **A walk that stopped on the first text node.** The WHATWG parser builds
+  the tree during the parse and splits head from body at commit time,
+  looking for the first head-eligible element to start the head run. A
+  whitespace-only text node before it — the `\n` after `<html>` in any
+  pretty-printed file — hit the walk's "no head content" break with
+  `head_start` still unset, so everything that followed was left as body
+  content. An implicit-html document (`<head>\n  <meta>`) took the same
+  path. Two more pieces had to line up: the split markers recorded
+  `top_tail`, which on an explicit `<html>` document is the html element
+  itself rather than its last child, and `</html>` clobbered an existing
+  head-end marker.
 
 ```html
 <!DOCTYPE html>
@@ -21,37 +49,45 @@ the same document parsed correctly.
 <body></body></html>
 ```
 
-## A walk that stopped on the first text node
+That document now parses with `<meta>` and `<title>` inside `<head>`, in
+both spellings:
 
-The WHATWG parser builds the tree during the parse and splits head from
-body at commit time in `h_split_head_body`. The walk looks for the
-first head-eligible element to start the head run. But the document
-begins with a whitespace-only text node (`\n` after `<html>`): with
-`head_start` still NULL the walk hit its "no head content" break, so
-everything that followed — the whole head — was left as body content.
+```c
+#include <leptris.h>
 
-Two more pieces had to line up for the split to work on an explicit
-`<html>` document:
+LeptrisStatus st = LEPTRIS_OK;
+LeptrisDocument doc = leptris_parse_html_string(html, len, &st);
 
-- **Markers.** `head_tag_tail`, `head_end_tail` and `lift_boundary`
-  recorded `top_tail`, which on an explicit `<html>` document is the
-  html element itself — children live on the element, so the
-  before/after comparisons never matched. A new
-  `h_split_chain_tail()` records the html element's last child.
-- **`</head>` / `</html>`.** With the structural `<head>` tag dropped
-  (no head element on the stack), `</head>` now ends the head phase
-  and sets the marker, and `</html>` no longer clobbers an existing
-  `head_end_tail`.
+LeptrisElement head = leptris_element_first_child_any(
+    leptris_document_root(doc));            /* <head> */
+char* out = leptris_document_serialize_html(doc, NULL);
 
-## The fix
+leptris_free_string(out);
+leptris_document_free(doc);
+```
 
-Whitespace now follows the WHATWG tree-construction rules
-(13.2.6.4.1 / 13.2.6.4.4): "before head" whitespace is ignored and
-"in head" whitespace starts the head run instead of ending it.
-Non-whitespace text still exits to body. Pinned by
-`HtmlParse.BeforeHeadWhitespaceStillAdoptsExplicitHead` (the exact
-report) and `HtmlParse.PrettyPrintedHeadStaysInHead`; the html5lib
-corpus stays 1555 pass / 0 fail.
+`leptris_parse_html_string` is the WHATWG-conformant entry;
+`leptris_parse_html4_string` is the libxml2-compatibility mode, which is
+unchanged by this release. The TypeScript face exposes both through
+`parseHtml`.
 
-1.10.7 ships with gem 1.10.7.0, PyPI 1.10.7.0 and npm 0.1.115, all
-registry-verified.
+Pinned by `HtmlParse.BeforeHeadWhitespaceStillAdoptsExplicitHead` (the
+exact report) and `HtmlParse.PrettyPrintedHeadStaysInHead`.
+
+## Upgrade
+
+- Engine: tag `v1.10.7`.
+- Ruby: `gem install leptris -v 1.10.7.0`.
+- Python: `pip install leptris==1.10.7.0`.
+- TypeScript/WASM: `npm install leptris@0.1.115`.
+- Behavior change: WHATWG-mode parses of pretty-printed documents now keep
+  head content in `<head>`. If you were working around the old shape by
+  minifying input, you can stop.
+
+## References
+
+- [leptris#729](https://github.com/leptris/leptris/issues/729) and
+  [leptris-ruby#729](https://github.com/leptris/leptris-ruby/issues/729)
+  — the report.
+- [The changelog](/changelog) · [the benchmarks](/benchmarks) (the HTML
+  rows) · [getting started (C)](/docs/getting-started)
