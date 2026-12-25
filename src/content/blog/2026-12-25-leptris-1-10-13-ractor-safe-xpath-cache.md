@@ -16,8 +16,8 @@ EOF.
 
 ## Highlights
 
-- **Parallel Ractor workers are safe** — every access to the XPath
-  AST/bytecode cache locks; the "owner mode" shortcut that raced is gone.
+- **The XPath cache is mutex-guarded on every path** — the `leptris-ruby#757`
+  segfault in parallel worker Ractors is gone.
 - **Verified by ThreadSanitizer** — three parallel transforms reported the
   races before the fix and nothing after.
 - **No encoding attribute the document never had** — an iconv build
@@ -71,11 +71,22 @@ The engine pin is `test/concurrency/test_xpath_cache_threads.cpp`, plus a
 new iconv-ON leg in the test workflow carrying
 `EncodingEdgeCases.DetectedEncodingIsNotTheDocumentEncoding`.
 
+### Follow-up in 1.10.14 — parallel transforms
+
+Pinning this under stress surfaced a second Ractor defect that is not a
+crash: the template-dispatch dedupe stamp was keyed on a thread-local
+generation counter. A Ractor worker's calls land on pooled OS threads, so
+the fresh thread's counter restarts and a template's stale stamp matches
+the new dispatch — the root template is skipped and the transform answers
+with built-in-rule text instead of its template output. Fixed in
+**1.10.14** with a process-wide atomic generation (detailed in the
+1.10.14 post).
+
 ## Upgrade
 
 - Engine: tag `v1.10.13`.
-- Ruby: `gem install leptris -v 1.10.13.0` — required if you run
-  transforms or compiled XPath in parallel Ractors.
+- Ruby: `gem install leptris -v 1.10.13.0` — fixes the `#757` segfault;
+  if your workers run XSLT transforms in parallel, take `1.10.14.0` too.
 - Python: `pip install leptris==1.10.13.0`.
 - TypeScript/WASM: `npm install leptris@0.1.122`.
 - Rust: `cargo add leptris@1.10.13`.
