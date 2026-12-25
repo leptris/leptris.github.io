@@ -1,0 +1,180 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import DocsShell from '~/components/DocsShell.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import Callout from '~/components/Callout.astro';
+import { SITE, VERSIONS } from '~/data/site';
+---
+
+<BaseLayout
+  title="JavaScript/TypeScript — leptris docs"
+  description="The leptris npm package: libleptris compiled to WebAssembly — load, xml, xpath, tree snapshots, XSD and Schematron validation, C14N, diff and descriptor plans, with TypeScript typings and no fallback."
+>
+  <DocsShell
+    crumb="JavaScript/TypeScript"
+    title="JavaScript/TypeScript — the leptris package"
+    lede={`libleptris v${VERSIONS.lib} compiled to WebAssembly: an ES module with no fallback, surfaced with TypeScript typings. Parse, canonical XML emit, XPath 1.0, structured tree snapshots, the validation faces, canonicalization, diff and the descriptor plan walk — the same engine the ruby, python and rust bindings link.`}
+  >
+    <h2 id="install">Installation</h2>
+    <CodeBlock lang="bash" code={`npm install leptris`} />
+    <p>
+      The package is published to npm as <code>leptris</code> from a
+      tag-triggered CI build. It is a contained C bridge
+      (<code>src/leptris_wasm.c</code>) over the engine, compiled by
+      <code>build.sh</code> (emcc) from a sibling engine checkout and surfaced
+      as an ES module with its type declarations in
+      <code>src/index.d.ts</code>. The canonical binding names are
+      <code>leptris-ts</code>, <code>yeptris-ts</code> and
+      <code>teptris-ts</code>; the <code>*-wasm</code> spellings are
+      historical.
+    </p>
+
+    <h2 id="usage">Usage</h2>
+    <CodeBlock
+      lang="js"
+      code={`import { load, xml, xpath, close } from "leptris";
+
+const doc = await load('<catalog><item id="1">Hello</item></catalog>');
+const out = await xml(doc);              // canonical XML emit
+const v = await xpath(doc, "//item[1]"); // "Hello"
+const n = await xpath(doc, "count(//item)"); // "1"
+await close(doc);`}
+    />
+    <p>
+      <code>load</code> parses, and malformed input throws
+      <code>XmlError</code> with <code>line</code>/<code>column</code> when
+      the parser reports them. <code>xml</code> is the engine&rsquo;s
+      canonical serialization; <code>xpath</code> evaluates XPath 1.0, where a
+      nodeset answers with the first node&rsquo;s string value and an atomic
+      with its string form; <code>close</code> releases the document and
+      <code>version()</code> answers the engine&rsquo;s version string.
+    </p>
+
+    <h2 id="tree">Structured access — the tree snapshot</h2>
+    <p>
+      <code>tree(doc)</code> returns a detached snapshot of the document
+      element and its children: <code>name</code> (qualified),
+      <code>localName</code>, <code>prefix</code>,
+      <code>namespaceURI</code>, ordered <code>attributes</code> pairs and
+      ordered <code>children</code>. Attributes include the element&rsquo;s own
+      <code>xmlns</code> declarations in source order; namespace declaration
+      values keep their original lexical spelling, including entity
+      references, while <code>namespaceURI</code> reports the engine&rsquo;s
+      resolved namespace. Child kinds are <code>element</code>,
+      <code>text</code>, <code>cdata</code>, <code>comment</code>,
+      <code>pi</code> and <code>entity</code>; an unsupported engine node kind
+      is an error rather than a silent omission. Snapshots stay valid after
+      <code>close(doc)</code> and editing them does not mutate the document.
+    </p>
+    <CodeBlock
+      lang="js"
+      code={`import { init, loadSync, treeSync, closeSync } from "leptris";
+
+await init();
+const doc = loadSync('<root xmlns="urn:example"><item>x</item></root>');
+try {
+  const root = treeSync(doc);
+  console.log(root.namespaceURI, root.children[0].localName);
+} finally {
+  closeSync(doc);
+}`}
+    />
+    <Callout kind="warn">
+      <p>
+        The registry supports at most <strong>64 live documents</strong>, so
+        release every document in a <code>finally</code>. Schema, plan and diff
+        registries hold 16 live entries each. After one
+        <code>await init()</code> the <code>*Sync</code> twins of every face
+        are available; they throw before initialization.
+      </p>
+    </Callout>
+
+    <h2 id="validation">Validation — XSD and Schematron</h2>
+    <p>
+      Schemas compile once into their own registry and validate any number of
+      loaded documents; XSD 1.1 semantics apply when the schema root carries
+      <code>@version="1.1"</code>, by the engine&rsquo;s own selection.
+      Schematron validity is zero failed asserts, and the SVRL report comes
+      back as XML &mdash; parse it with <code>load()</code> to query it.
+    </p>
+    <CodeBlock
+      lang="js"
+      code={`import { load, close, xsdCompile, xsdValidate, xsdErrorReportSync,
+         schematronCompile, schematronValid, schematronValidate } from "leptris";
+
+const xsd = await xsdCompile('<xs:schema ...>...</xs:schema>');
+const doc = await load("<order>...</order>");
+if (!(await xsdValidate(xsd, doc))) {
+  for (const f of xsdErrorReportSync(xsd))   // findings of the LAST validate
+    console.log(f.kind, f.line, f.message);
+}
+
+const sch = await schematronCompile(schematronText /* , phase */);
+if (!(await schematronValid(sch, doc))) {
+  const svrl = await schematronValidate(sch, doc); // the report, as XML
+}
+
+await close(doc);`}
+    />
+    <p>
+      Failures surface as <code>XsdError</code> and
+      <code>SchematronError</code>, both extending <code>XmlError</code>:
+      malformed schemas throw at compile with the engine&rsquo;s detail, and
+      stale schema or document ids throw on the validating faces.
+      <code>xsdBuiltinValid("xs:date", s)</code> and
+      <code>xsdSimpleValid(id, name, s)</code> check lexical values without a
+      document, answering <code>null</code> for an unknown type name.
+    </p>
+
+    <h2 id="faces">C14N, diff, and the descriptor plan walk</h2>
+    <CodeBlock
+      lang="js"
+      code={`import { load, close, canonicalize, diffOpen, diffOps, diffClose,
+         planBuild, planWalk, planClose } from "leptris";
+
+const a = await load('<r xmlns:a="urn:a" b="2" a="1"/>');
+await canonicalize(a);                          // <r xmlns:a="urn:a" a="1" b="2"></r>
+await canonicalize(a, { exclusive: true, inclusiveNamespaces: ["a"] });
+
+const b = await load('<r xmlns:a="urn:a" a="1" b="3"/>');
+const diff = await diffOpen(a, b, { ignoreWs: false });
+for (const op of await diffOps(diff)) console.log(op.type, op.path);
+await diffClose(diff);
+
+const plan = await planBuild({ name: "catalog", children: [{ name: "item", kind: "nested", plan: { name: "item" } }] });
+const tree = await planWalk(plan, a);           // the to_ruby shape
+await planClose(plan);
+await close(a); await close(b);`}
+    />
+    <p>
+      C14N output is byte-identical with the native
+      <code>Document#canonicalize</code> faces. Diff ops carry
+      <code>type</code> (<code>insert</code>, <code>delete</code>,
+      <code>update_text</code>, <code>update_attr</code>), <code>name</code>,
+      a root-relative <code>path</code> and <code>before</code>/
+      <code>after</code> payloads. Plan rows are <code>scalar</code>,
+      <code>collection</code>, <code>nested</code>, <code>raw</code>,
+      <code>content</code>, <code>callback</code> and <code>wildcard</code>,
+      and the walk result mirrors ruby <code>PlanValue#to_ruby</code>.
+    </p>
+
+    <h2 id="engine">What the wasm build leaves out</h2>
+    <p>
+      <code>utf8proc</code> and <code>iconv</code> are compiled out &mdash;
+      the engine&rsquo;s <code>LEPTRIS_ENABLE_*</code> defaults &mdash; so
+      input is validated UTF-8 and the encoding table covers UTF-8 only.
+    </p>
+
+    <h2 id="links">Where to go next</h2>
+    <ul>
+      <li>
+        <a href={`${SITE.githubTs}`}>leptris/leptris-ts</a> — the canonical
+        repository: the bridge source, <code>build.sh</code>, the type
+        declarations and the package&rsquo;s own test suite.
+      </li>
+      <li><a href="/docs/getting-started">The C engine under the package</a></li>
+      <li><a href="/docs/ruby">The Ruby gem</a>, <a href="/docs/python">the Python package</a> and <a href="/docs/leptris-rust">the Rust crate</a></li>
+      <li><a href="/docs/leptris-schema">Schema surfaces</a> and <a href="/docs/xpath">XPath 1.0</a></li>
+    </ul>
+  </DocsShell>
+</BaseLayout>

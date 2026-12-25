@@ -1,0 +1,127 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import DocsShell from '~/components/DocsShell.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import Callout from '~/components/Callout.astro';
+import { SITE, VERSIONS } from '~/data/site';
+---
+
+<BaseLayout
+  title="Yeptris Rust — YAML docs"
+  description="The yeptris crate: a thin safe Rust surface over libyeptris — Document, value views, the event iterator, the serde_yaml-shaped bridge, multi-document streams, and an opt-in vendored engine."
+>
+  <DocsShell
+    crumb="Yeptris — Rust"
+    title={`Yeptris — the crate v${VERSIONS.yamlRs}`}
+    lede={`A thin safe Rust surface over libyeptris v${VERSIONS.yaml}. The default build links the installed engine dynamically; the opt-in vendored feature compiles a checked-in engine snapshot instead, so nothing is fetched at build time. The event face is the engine&rsquo;s pull model as a Rust iterator, and the serde bridge is the seat serde_yaml left.`}
+  >
+    <h2 id="install">Installation</h2>
+    <CodeBlock lang="bash" code={`cargo add yeptris`} />
+    <p>
+      The C library is resolved at link time: set
+      <code>YEPTRIS_LIB_PATH</code> (see the crate&rsquo;s
+      <code>build.rs</code>) or install <code>libyeptris</code> on the library
+      path &mdash; the CI-tested path, which builds the engine from source and
+      exports the variable. To skip the system library entirely, the
+      <code>vendored</code> feature compiles the crate&rsquo;s
+      <strong>checked-in engine snapshot</strong> through <code>cc</code> and
+      links it statically:
+    </p>
+    <CodeBlock lang="bash" code={`cargo add yeptris --features vendored`} />
+    <p>
+      The snapshot is the engine repository&rsquo;s own tree &mdash;
+      <code>src/</code>, the top-level <code>CMakeLists.txt</code> and
+      <code>LICENSE.md</code> &mdash; exported with <code>git archive</code> at
+      the release recorded in <code>vendor/yeptris/ENGINE_REF</code> (currently
+      the engine&rsquo;s <code>v{VERSIONS.yaml}</code> tag), and the build
+      script reports it as <code>yeptris::ENGINE_REV</code> while
+      cross-checking the tag against the snapshot&rsquo;s
+      <code>project(VERSION)</code>. <code>build.rs</code> parses the
+      translation-unit list out of the snapshot&rsquo;s own
+      <code>src/CMakeLists.txt</code> and generates <code>version.h</code>
+      exactly as CMake does, so a snapshot refresh needs no build-script edits.
+    </p>
+    <Callout kind="note">
+      <p>
+        <code>vendored</code> is <strong>off by default</strong>: the default
+        build links the installed engine dynamically. When the feature is on it
+        takes precedence, and <code>YEPTRIS_LIB_PATH</code> is ignored.
+      </p>
+    </Callout>
+
+    <h2 id="usage">Usage</h2>
+    <CodeBlock
+      lang="rust"
+      code={`use yeptris::Document;
+
+let doc = Document::parse(b"name: yeptris\\nlangs: [c, rust]\\n").unwrap();
+let root = doc.first_root().unwrap();
+assert_eq!(root.get("name").unwrap().str(), Some("yeptris"));
+assert_eq!(root.get("langs").unwrap().items().count(), 2);`}
+    />
+    <p>
+      Streams are the multi-document face, at ruby/py parity with
+      <code>load_stream</code> and <code>load_all</code>: every document in the
+      stream, in order, as an eager <code>Vec&lt;Value&gt;</code>.
+    </p>
+    <CodeBlock
+      lang="rust"
+      code={`use yeptris::{parse_stream, Value};
+
+// the boundary law: a content-less document rides its boundary as
+// Value::Null (ruby's nil, py's None); a document-less stream is an
+// empty vec; a malformed document fails with the engine's position
+assert_eq!(
+    parse_stream(b"---\\nfoo\\n---\\n").unwrap(),
+    vec![Value::String("foo".into()), Value::Null]
+);`}
+    />
+
+    <h2 id="serde">The serde bridge</h2>
+    <p>
+      The default <code>serde</code> feature gives the serde_yaml-shaped
+      surface over the same engine: <code>Value</code> with insertion-ordered
+      mappings, <code>Tagged</code> and core-schema scalar resolution,
+      <code>from_str</code>/<code>from_slice</code>/<code>from_value</code>,
+      <code>to_string</code> through the engine emitter&rsquo;s bulk build API,
+      and <code>to_value</code> for any <code>Serialize</code> type. serde_yaml
+      is archived; this is the drop-in seat.
+    </p>
+    <CodeBlock
+      lang="rust"
+      code={`use serde::{Deserialize, Serialize};
+use yeptris::{from_str, to_string};
+
+#[derive(Serialize, Deserialize)]
+struct Config { name: String, port: u16 }
+
+let cfg: Config = from_str("name: engine\\nport: 8080\\n").unwrap();
+let yaml = to_string(&yeptris::to_value(&cfg).unwrap()).unwrap();`}
+    />
+    <Callout kind="note">
+      <p>
+        Two divergences from serde_yaml/Psych are deliberate, documented, and
+        both are YAML 1.2 spec positions: <code>&lt;&lt;</code> stays a
+        literal mapping key (the spec removed merge keys, and the engine
+        defaults to the 1.2 core schema), and a tag is preserved for
+        <code>Value</code> but rejected by non-enum typed visitors &mdash; the
+        serde_yaml contract. Build with <code>default-features = false</code>
+        for the zero-dependency, DOM-only crate.
+      </p>
+    </Callout>
+
+    <h2 id="links">Where to go next</h2>
+    <ul>
+      <li>
+        <a href={`${SITE.githubYamlRs}`}>leptris/yeptris-rs</a> — the canonical
+        repository: the publishable crate, the vendored snapshot and its
+        refresh procedure, and the binding CI.
+      </li>
+      <li><a href="/docs/yeptris-getting-started">The C engine under the crate</a></li>
+      <li><a href="/docs/yeptris-ruby">The Ruby gem</a> and <a href="/docs/yeptris-python">the Python package</a></li>
+      <li><a href="/docs/yeptris-javascript">The JavaScript/TypeScript package</a></li>
+      <li><a href="/docs/yeptris-validation">Validation and schemas</a></li>
+      <li><a href="/benchmarks/yaml">The YAML benchmark campaigns</a></li>
+    </ul>
+  </DocsShell>
+</BaseLayout>

@@ -1,0 +1,135 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import DocsShell from '~/components/DocsShell.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import Callout from '~/components/Callout.astro';
+import { SITE, VERSIONS } from '~/data/site';
+---
+
+<BaseLayout
+  title="Rust — leptris docs"
+  description="The leptris crate: a safe hand-written wrapper over libleptris — XML and both HTML parse faces, XPath/XQuery, serialization with the engine's options, the descriptor layout gate, and vendored or engine-linked builds."
+>
+  <DocsShell
+    crumb="Rust"
+    title="Rust — the leptris crate"
+    lede={`A safe wrapper over the public C API of libleptris v${VERSIONS.lib}. The crate is a binding, not a reimplementation: Rust types map onto the engine&rsquo;s opaque handles, every operation is a thin wrapper over the corresponding leptris_* C function, and there is no bindgen in the build.`}
+  >
+    <h2 id="install">Installation</h2>
+    <CodeBlock lang="bash" code={`cargo add leptris`} />
+    <p>
+      The crate builds or links the C engine — three modes, in resolution
+      order. With the <code>vendored</code> feature it compiles the engine
+      sources bundled in <code>vendor/libleptris</code>, pinned at the release
+      recorded in <code>vendor/libleptris/ENGINE_VERSION</code>, into a static
+      library through <code>cc</code>: no system <code>libleptris</code> is
+      needed on Linux, macOS or Windows, and <code>LEPTRIS_SRC_PATH</code> may
+      point at an unpacked engine tree to build a different revision instead.
+      Without it, <code>LEPTRIS_LIB_PATH</code> names the prebuilt shared
+      library (a file path or a directory containing it) — the path CI uses
+      after building the engine from source — and the last resort is the
+      platform linker&rsquo;s own <code>-lleptris</code> search path.
+    </p>
+    <p>
+      The vendored build is the engine&rsquo;s default CMake source set: 87
+      translation units, encoding conversion (iconv), utf8proc and the
+      DUCET/UCA collation table compiled out &mdash; so input is UTF-8/UTF-16
+      and the codepoint and <code>html-ascii-case-insensitive</code>
+      collations apply &mdash; and SIMD text scanning included (NEON on
+      aarch64, AVX2 on x86_64 where the compiler accepts
+      <code>-mavx2</code>, runtime-dispatched by the engine).
+    </p>
+    <Callout kind="note">
+      <p>
+        The CMake option that produces the shared library is
+        <code>LEPTRIS_BUILD_SHARED</code>, not <code>BUILD_SHARED</code>. On
+        Windows (MSVC) no runtime search-path flag is emitted, because
+        <code>-Wl,-rpath</code> is GNU-ld syntax that <code>link.exe</code>
+        rejects: place <code>libleptris.dll</code> beside the executable, or
+        add the engine build directory to <code>PATH</code>.
+      </p>
+    </Callout>
+
+    <h2 id="documents">Documents and serialization</h2>
+    <p>
+      <code>Document::parse</code> covers XML, and the two HTML faces are
+      first-class: <code>Document::parse_html</code> for the WHATWG engine and
+      <code>Document::parse_html4</code> for the libxml2/Nokogiri
+      compatibility lane. XPath 1.0 and XQuery evaluation run against the same
+      document handles. Serialization uses the engine defaults through
+      <code>Document::serialize</code>, and the full surface through
+      <code>serialize_with</code>:
+    </p>
+    <CodeBlock
+      lang="rust"
+      code={`use leptris::{serialize_with, Document, HtmlMethod, SerializeOptions};
+
+let doc = Document::parse(b"<html><body><div><p>x</p></div></body></html>").unwrap();
+let out = serialize_with(&doc, &SerializeOptions {
+    indent: 2,
+    html_method: HtmlMethod::Html,
+    indent_html: true,
+    ..SerializeOptions::default()
+}).unwrap();`}
+    />
+    <p>
+      <code>HtmlMethod::DocumentDefault</code> (0) keeps the document&rsquo;s
+      own method &mdash; HTML for <code>parse_html</code>/
+      <code>parse_html4</code> documents, XML otherwise &mdash;
+      <code>HtmlMethod::Html</code> (1) forces the HTML method and
+      <code>HtmlMethod::Xml</code> (-1) forces XML; <code>indent_html</code>
+      nests the HTML-method layout with the indent machinery and is meaningful
+      only with <code>html_method = HtmlMethod::Html</code> and
+      <code>indent &gt; 0</code>. For HTML output on any document,
+      <code>serialize_html</code> is the direct wrapper over the engine&rsquo;s
+      <code>leptris_document_serialize_html</code> entrypoint (void elements
+      unclosed, raw <code>script</code>/<code>style</code>, no XML
+      declaration), with parity pinned by <code>tests/serialize_options.rs</code>.
+    </p>
+
+    <h2 id="descriptor">The descriptor layout gate</h2>
+    <p>
+      The workspace ships a second crate, <code>leptris-descriptor</code>: a
+      <code>no_std</code> <code>#[repr(C)]</code> mirror of the engine&rsquo;s
+      <code>descriptor.h</code> ABI descriptors, which &mdash; with its
+      <code>link</code> feature &mdash; calls the engine directly and checks
+      its layouts against the engine&rsquo;s own introspection.
+      <code>tests/descriptor_abi.rs</code> and
+      <code>descriptor/tests/layout.rs</code> compare
+      <code>core::mem::size_of</code> on the Rust side with the engine&rsquo;s
+      <code>leptris_plan_*_struct_size</code> functions, so if the engine
+      changes a descriptor layout these tests fail until the mirror is updated:
+      the ABI never drifts silently.
+    </p>
+
+    <h2 id="wasm">wasm32-unknown-unknown</h2>
+    <CodeBlock
+      lang="toml"
+      title="Cargo.toml"
+      code={`leptris = { version = "1.10", features = ["wasm"] }`}
+    />
+    <p>
+      The <code>wasm</code> feature compiles the engine into the crate with the
+      freestanding libc shim in <code>wasm/shim/</code>, using
+      <code>LEPTRIS_SRC_PATH</code> when set and the bundled
+      <code>vendor/libleptris</code> tree otherwise &mdash; no source checkout
+      is required for a downstream wasm build.
+    </p>
+
+    <h2 id="links">Where to go next</h2>
+    <ul>
+      <li>
+        <a href={`${SITE.githubRs}`}>leptris/leptris-rs</a> — the canonical
+        repository: the workspace layout, the build-and-link contract, and the
+        binding CI, which checks out the engine at <code>main</code> and runs
+        <code>cargo build</code>, <code>cargo test</code> and
+        <code>cargo fmt --check</code> against a real engine build on an Ubuntu
+        and macOS matrix.
+      </li>
+      <li><a href="/docs/getting-started">The C engine under the crate</a></li>
+      <li><a href="/docs/ruby">The Ruby gem</a> and <a href="/docs/python">the Python package</a></li>
+      <li><a href="/docs/leptris-javascript">The JavaScript/TypeScript package</a></li>
+      <li><a href="/docs/internals">Internals &amp; FFI</a> — the memory model and the binding contract.</li>
+    </ul>
+  </DocsShell>
+</BaseLayout>

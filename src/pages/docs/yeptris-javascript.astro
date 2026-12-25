@@ -1,0 +1,129 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import DocsShell from '~/components/DocsShell.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import Callout from '~/components/Callout.astro';
+import { SITE, VERSIONS } from '~/data/site';
+---
+
+<BaseLayout
+  title="Yeptris JavaScript/TypeScript — YAML docs"
+  description="The yeptris npm package: libyeptris compiled to WebAssembly — load, loadAll, dump, events, validate, compileSchema, the JSON tape and the CBOR codec, with TypeScript typings and no fallback."
+>
+  <DocsShell
+    crumb="Yeptris — JavaScript/TypeScript"
+    title={`Yeptris — the npm package v${VERSIONS.yamlJs}`}
+    lede={`libyeptris v${VERSIONS.yaml} compiled to WebAssembly — an ES module with no fallback. It carries the whole face of the engine: load, loadAll, dump, events, validate, the schema and plan compilers, the JSON tape and the CBOR codec, each with a synchronous twin once the module is initialized.`}
+  >
+    <h2 id="install">Installation</h2>
+    <CodeBlock lang="bash" code={`npm install yeptris`} />
+    <p>
+      The package is the engine compiled to WebAssembly and shipped as an ES
+      module with no fallback, with its TypeScript declarations in the
+      package. It is the thinnest of the four binding surfaces &mdash; the
+      recorder bulk drain rides the <code>events()</code> face &mdash; and it
+      publishes in lockstep with the engine.
+    </p>
+
+    <h2 id="usage">Usage</h2>
+    <CodeBlock
+      lang="js"
+      code={`import { load, dump } from "yeptris";
+
+const doc = await load("name: yeptris\\nlangs:\\n- c\\n- rust\\n");
+// { name: "yeptris", langs: ["c", "rust"] }
+
+const yaml = await dump({ name: "yeptris", langs: ["c", "rust"] });
+// name: yeptris
+// langs:
+// - c
+// - rust`}
+    />
+    <p>
+      <code>load(yaml, options?)</code> answers the document as a JavaScript
+      value, and malformed input throws <code>YamlError</code> with
+      <code>line</code>/<code>column</code>; a multi-document stream answers
+      with the first document. Strict-JSON text answers through V8&rsquo;s own
+      <code>JSON.parse</code> &mdash; the same tree, key order included, because
+      JSON is a subset of YAML 1.2. <code>loadAll</code> answers every document
+      of a stream in stream order, and <code>loadJSON</code> answers
+      byte-minimal JSON. <code>dump</code> emits block-style YAML in
+      js-yaml&rsquo;s shape: <code>flow</code>, <code>lineWidth</code> (the
+      fold column, default 80, <code>-1</code> disables folding) and
+      <code>canonical</code>; <code>indent</code> and <code>flowLevel</code>
+      have no engine option and are rejected, never silently ignored.
+    </p>
+
+    <h2 id="events">Events and validation</h2>
+    <CodeBlock
+      lang="js"
+      code={`import { events, validate, isValid, compileSchema, compilePlan } from "yeptris";
+
+const stream = await events("name: yeptris\\n");
+// every event of the stream as an array of plain objects, in order
+
+const report = await validate(input);   // the WHOLE report, engine order; [] when valid
+const ok = await isValid(input);        // true when validate answers no diagnostics
+
+const schema = await compileSchema(jsonSchema); // parse the schema ONCE
+await compilePlan(spec);                         // the query spec parses ONCE`}
+    />
+    <p>
+      <code>events(yaml)</code> is the engine&rsquo;s recorder bulk drain: one
+      wasm crossing per stream, with the normalized event vocabulary shared
+      with the ruby, python and rust faces. <code>compileSchema</code> parses a
+      JSON Schema once and validates many streams against the handle;
+      <code>compilePlan</code> parses a plan spec once, and
+      <code>plan.walk(yaml)</code> applies it in one C pass and answers typed
+      columns &mdash; <code>rows</code>, <code>kind(col)</code>,
+      <code>ints</code>/<code>floats</code>/<code>strs</code> and
+      <code>nulls</code>.
+    </p>
+
+    <h2 id="tape">The JSON tape and CBOR</h2>
+    <p>
+      <code>parseJsonTape(json)</code> returns the columnar record stream of
+      one strict JSON parse: one record per token, no DOM, with
+      <code>columns()</code>, <code>strings()</code>, <code>stringAt(i)</code>
+      and <code>convert([from, to])</code> over byte spans into the caller&rsquo;s
+      own input. The CBOR codec is the engine&rsquo;s own RFC 8949
+      implementation: <code>loadCbor</code> decodes one data item,
+      <code>loadCborAll</code> a CBOR Sequence (RFC 8742),
+      <code>dumpCbor</code> encodes one item &mdash; canonical by default, the
+      RFC 8949 &sect;4.2.1 core deterministic profile &mdash; and
+      <code>dumpCborAll</code> a sequence of them.
+    </p>
+
+    <h2 id="sync">Sync postures</h2>
+    <p>
+      The wasm executes synchronously; every asynchronous form is async only
+      because the first call may initialize the module. After one
+      <code>await init()</code> the same bodies run synchronously &mdash;
+      <code>loadSync</code>, <code>loadAllSync</code>, <code>dumpSync</code>,
+      <code>eventsSync</code>, <code>validateSync</code>,
+      <code>compileSchemaSync</code>, <code>compilePlanSync</code> &mdash; and
+      <code>version()</code> answers the engine&rsquo;s version string.
+    </p>
+    <Callout kind="note">
+      <p>
+        <code>init()</code> is idempotent and unlocks the <code>*Sync</code>
+        forms. <code>wasmModule()</code> returns the cached wasm module
+        instance for diagnostics &mdash; heap and memory inspection, the
+        engine&rsquo;s raw exports.
+      </p>
+    </Callout>
+
+    <h2 id="links">Where to go next</h2>
+    <ul>
+      <li>
+        <a href={`${SITE.githubYamlTs}`}>leptris/yeptris-ts</a> — the canonical
+        repository: the wasm wrapper, the <code>node:test</code> suite, the
+        pinned record vocabulary and the packaging.
+      </li>
+      <li><a href="/docs/yeptris-getting-started">The C engine under the package</a></li>
+      <li><a href="/docs/yeptris-ruby">The Ruby gem</a>, <a href="/docs/yeptris-python">the Python package</a> and <a href="/docs/yeptris-rust">the Rust crate</a></li>
+      <li><a href="/docs/yeptris-validation">Validation and schemas</a></li>
+      <li><a href="/benchmarks/yaml">The YAML benchmark campaigns</a></li>
+    </ul>
+  </DocsShell>
+</BaseLayout>

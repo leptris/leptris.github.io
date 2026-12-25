@@ -10,6 +10,8 @@ export const SITE = {
   githubToml: 'https://github.com/leptris/teptris',
   githubRuby: 'https://github.com/leptris/leptris-ruby',
   githubPy: 'https://github.com/leptris/leptris-py',
+  githubRs: 'https://github.com/leptris/leptris-rs',
+  githubTs: 'https://github.com/leptris/leptris-ts',
   rubygems: 'https://rubygems.org/gems/leptris',
   githubTomlRuby: 'https://github.com/leptris/teptris-ruby',
   githubTomlPy: 'https://github.com/leptris/teptris-py',
@@ -32,6 +34,10 @@ export const VERSIONS = {
   gemDate: '2026-12-25',
   py: '1.10.13.0',
   pyDate: '2026-12-25',
+  rs: '1.10.13',
+  rsDate: '2026-12-25',
+  js: '0.1.123',
+  jsDate: '2026-12-25',
   toml: '0.3.39',
   tomlDate: '2026-12-21',
   tomlRuby: '0.3.39.3',
@@ -48,6 +54,10 @@ export const VERSIONS = {
   yamlRubyDate: '2026-12-24',
   yamlPy: '0.6.119.0',
   yamlPyDate: '2026-12-24',
+  yamlRs: '0.6.119',
+  yamlRsDate: '2026-12-23',
+  yamlJs: '0.6.119',
+  yamlJsDate: '2026-12-23',
 } as const;
 
 export interface NavEntry {
@@ -87,6 +97,16 @@ export const DOCS_NAV: DocsEntry[] = [
     href: '/docs/python',
     label: 'Python',
     blurb: 'The leptris package via cffi — parse, navigate, query, serialize.',
+  },
+  {
+    href: '/docs/leptris-rust',
+    label: 'Rust',
+    blurb: 'The leptris crate — a safe wrapper over the engine: XML and HTML parse, XPath/XQuery, serialization, vendored or engine-linked builds.',
+  },
+  {
+    href: '/docs/leptris-javascript',
+    label: 'JavaScript/TypeScript',
+    blurb: 'The leptris npm package — the engine compiled to WebAssembly: load, xml, xpath, tree snapshots, XSD and Schematron, C14N, diff, descriptor plans.',
   },
   {
     href: '/docs/cli',
@@ -161,6 +181,16 @@ export const DOCS_NAV: DocsEntry[] = [
     href: '/docs/yeptris-python',
     label: 'Yeptris — Python',
     blurb: 'The yeptris package — PyYAML-shaped safe_load/safe_dump, ctypes FFI, no compilation.',
+  },
+  {
+    href: '/docs/yeptris-rust',
+    label: 'Yeptris — Rust',
+    blurb: 'The yeptris crate — Document, value views, the event iterator and the serde bridge over libyeptris, with an opt-in vendored engine.',
+  },
+  {
+    href: '/docs/yeptris-javascript',
+    label: 'Yeptris — JavaScript/TypeScript',
+    blurb: 'The yeptris npm package — libyeptris compiled to WebAssembly: load, loadAll, dump, events, validate, the JSON tape and the CBOR codec.',
   },
   {
     href: '/docs/yeptris-validation',
