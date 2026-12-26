@@ -61,7 +61,7 @@ LeptrisDocument doc  = leptris_document_create();
 LeptrisElement  root = leptris_element_create(doc, "report");
 leptris_document_set_root(doc, root);
 
-leptris_document_add_pi(doc, "xml-stylesheet", "href='sheet.xsl'");
+leptris_document_add_pi(doc, "xml-stylesheet", "href='https://example.com/sheet.xsl'");
 leptris_document_add_comment_before_root(doc, " generated 2026-12-20 ");
 leptris_document_add_comment(doc, " epilog note ");
 
