@@ -28,15 +28,15 @@ export const SITE = {
 } as const;
 
 export const VERSIONS = {
-  lib: '1.10.16',
+  lib: '1.10.18',
   libDate: '2026-12-26',
-  gem: '1.10.16.0',
+  gem: '1.10.18.0',
   gemDate: '2026-12-26',
   py: '1.10.14.0',
   pyDate: '2026-12-25',
-  rs: '1.10.16',
+  rs: '1.10.18',
   rsDate: '2026-12-26',
-  js: '0.1.125',
+  js: '0.1.126',
   jsDate: '2026-12-26',
   toml: '0.3.39',
   tomlDate: '2026-12-21',
