@@ -1,56 +1,81 @@
 ---
-title: 'The 256-attribute overflow: saturating a one-byte count'
-description: 'An element with 40,000 attributes reported 64. Why the compact attr_count byte wrapped, how the snapshot wrote past callers'' arrays, and the saturation fix.'
+title: 'leptris 1.10.6 — correct counts and buffers past 255 attributes'
+description: 'An element with 40,000 attributes reported a count of 64, and a caller sizing its snapshot arrays at attribute_count + 1 got writes past the end. The count now saturates at 255 and the accessor reports the exact length.'
 pubDate: 2026-12-20
 author: 'the leptris team'
-tags: ['release', 'correctness', 'memory']
+tags: ['release', 'correctness', 'memory', 'safety', 'api']
 ---
 
-The #2394 report showed a startling number: an element with 40,000
-attributes reported `leptris_element_attribute_count` = 64. 40,000 mod
-256 is 64.
+1.10.6 fixes a counting bug that only shows up on elements with more than
+255 attributes — and when it does, it is a memory-safety bug, not a
+cosmetic one. C14N output was truncated, digests overran a count-sized
+array, and the attribute snapshot wrote past caller buffers.
 
-## The byte that wrapped
+## Highlights
 
-The compact element struct is 36 bytes, and its attribute count is one
-byte: `uint8_t attr_count`. The linked list was always complete — the
-walkers saw every attribute — but the count field wrapped at 256.
-`leptris_element_attribute_count` returned the wrapped byte, so any
-caller that trusted it saw 0 for 256 attributes, 44 for 300, 64 for
-40,000.
+- **`leptris_element_attribute_count` is exact again** — 40,000
+  attributes report 40,000, not 64.
+- **No writes past caller arrays** — the snapshot's trailing offsets sit
+  at the loop count, so sizing at `attribute_count + 1` is safe again.
+- **C14N and digest cover every attribute** — neither truncates at the
+  wrapped count nor overruns its count-sized array.
+- **`leptris_element_get_attribute_by_index` takes `size_t`** and walks to
+  the real end of the list.
+- **The element stays 36 bytes** — the count field is still one byte; it
+  now saturates instead of wrapping.
 
-Two consumers did more than read a wrong number:
+## What changed
 
-- **`leptris_element_attributes_snapshot`** walks the real linked list
-  to write one offset per attribute, but placed the trailing offset
-  (the total lane length) at index `elem->attr_count` — the wrapped
-  value. A caller that sized its offset arrays at
-  `attribute_count + 1`, exactly as documented, got tens of thousands
-  of writes past its arrays and an interior slot clobbered.
-- **c14n** sized its sorted attribute array from the accessor and
-  stopped copying at the wrapped count — truncating canonical output.
-  **digest** allocated from the wrapped count and then filled the
-  array from the full list. Copy loops stored the count in `uint8_t`.
+### Fixes
 
-## The fix
+- **A one-byte count wrapped mod 256.** The compact element's `attr_count`
+  is one byte, and it wrapped: 256 attributes read as 0, 300 as 44,
+  40,000 as 64. The linked list was always complete — the walkers saw
+  every attribute — but every consumer that trusted the count was wrong.
+  Two did more than read a bad number:
+  `leptris_element_attributes_snapshot` writes one offset per real
+  attribute while placing the trailing offset at the wrapped index, so a
+  caller sizing its offset arrays at `attribute_count + 1`, exactly as
+  documented, got tens of thousands of writes past its arrays; and c14n
+  sized its sorted attribute array from the accessor while digest
+  allocated from it and then filled from the full list.
+- **The fix is saturation, not a wider field.** `attr_count` stays one
+  byte and now means "255 or more": increments stop at 255, parse stamps
+  clamp, and removal at saturation recounts the list after the unlink. The
+  count accessor walks the list when the byte is saturated and returns the
+  exact length.
 
-The count field stays one byte (the element layout is pinned at 36
-bytes) and now **saturates**: `255` means "255 or more". Increments
-stop at 255; parse stamps clamp; removal at saturation recounts the
-linked list after the unlink. `leptris_element_attribute_count` walks
-the list when the byte is saturated and returns the exact length. The
-snapshot's trailing offsets use the loop count — the number of
-attributes actually written. `leptris_element_get_attribute_by_index`
-takes `size_t` and walks to the real end, and the copy loops, c14n,
-digest and XPath compare no longer narrow the count to a byte.
+```c
+size_t n = leptris_element_attribute_count(elem);   /* exact, at any width */
 
-## Tests
+/* Two-phase snapshot: NULL buffers return the capacity each lane needs. */
+size_t cap = leptris_element_attributes_snapshot(
+    elem, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, NULL, NULL, 0, NULL);
+char*  names  = malloc(cap);
+char*  values = malloc(cap);
+size_t name_offs[n + 1], value_offs[n + 1];        /* n + 1 is safe again */
 
-New `test_attr_count` covers 255, 256, 300 and 40,000 attributes:
-count, list walk, indexed lookup, snapshot lanes sized `count + 1` with
-correct trailing totals, XPath `count(/e/@*)` = 300, c14n coverage past
-255, digest equality/inequality, and the removal recount at saturation
+leptris_element_attributes_snapshot(
+    elem, names, cap, name_offs, values, cap, value_offs,
+    NULL, 0, NULL, NULL, 0, NULL);
+```
+
+`test_attr_count` pins 255, 256, 300 and 40,000 attributes: count, list
+walk, indexed lookup, snapshot lanes sized `count + 1` with correct
+trailing totals, `count(/e/@*)` = 300, c14n coverage past 255, digest
+equality and inequality, and the removal recount at saturation
 (300 − 46 = 254).
 
-1.10.6 ships with gem 1.10.6.0, PyPI 1.10.6.0 and npm 0.1.114, all
-registry-verified.
+## Upgrade
+
+- Engine: tag `v1.10.6`.
+- Ruby: `gem install leptris -v 1.10.6.0`.
+- Python: `pip install leptris==1.10.6.0`.
+- TypeScript/WASM: `npm install leptris@0.1.114`.
+- Behavior change, in your favor: counts, canonical output and digests on
+  very wide elements change to the correct values.
+
+## References
+
+- [#2394](https://github.com/leptris/leptris/issues/2394) — the report.
+- [The changelog](/changelog) · [internals & FFI](/docs/internals)

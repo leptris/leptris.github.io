@@ -1,67 +1,73 @@
 ---
-title: 'When the page loop spilled: a byte-tight arena and a truncated offset'
-description: 'A 1.2 MB document with an arena sized to the byte bailed to the classic path, spilled pool allocations 2 GB away, and resumed the page loop with a raw int32 cast. The #2384 fix and the regression fixture.'
+title: 'leptris 1.10.4 — serializing a byte-tight parse no longer crashes'
+description: 'A 1.2 MB document whose arena landed byte-tight crashed on serialize with a bus error. The page loop now writes its tree edges through the document-aware encoder, and the crashing document is a committed regression fixture.'
 pubDate: 2026-12-19
 author: 'the leptris team'
-tags: ['release', 'performance', 'memory']
+tags: ['release', 'correctness', 'memory', 'safety', 'parser']
 ---
 
-The #2384 report began with a macOS arm64 `fast_element_xml` bus error
-when a consumer parsed a 1.2 MB MDG document and serialized its
-children. The crash was in `serialize_element_compact`, walking a
-sibling pointer that pointed nowhere. The input itself is ordinary
-well-formed XML.
+1.10.4 fixes a crash on ordinary, well-formed input: a 1.2 MB document
+whose parse arena happened to be sized to the byte bus-errored the moment
+its children were serialized. If you parse and re-serialize documents of
+any size, take this patch.
 
-## A parse that changes lanes
+## Highlights
 
-Since 1.10.0 the default parse lane is the page loop: elements, texts,
-attributes and namespace caches are carved in contiguous per-kind
-pages through the document arena's bump pointer. It is fast because
-the hot loop never sees a general allocator — every node comes from
-the next slot in the current page.
+- **No bus error on serialize** — the page loop's tree edges and text
+  offsets go through the document-aware compact encoder.
+- **In-range deltas keep the fast path** — the plain inline subtraction
+  survives; only out-of-range deltas take the overflow table.
+- **The crashing document is a fixture** — `test_page_loop_spill` parses
+  and serializes the 1.2 MB input; it crashes on 1.10.3 and passes now.
+- **Output is unchanged** — same bytes, same handles, same API.
 
-The page loop can bail. On a short page allocation it hands the rest
-of the document to the classic path, which allocates from the pool.
-The pool is arena-backed too, but when the arena is exhausted the pool
-serves a malloc'd extension block. When the page loop runs again, its
-nodes and the classic nodes are in the same tree, but their addresses
-are far apart.
+## What changed
 
-How far apart? On the reproducer the arena is sized to the byte:
-**4433792 of 4433798 bytes used**. One short allocation tips it into an
-extension block more than **2 GB** away on macOS arm64.
+### Fixes
 
-## The truncation
+- **A truncated sibling pointer.** Since 1.10.0 the default parse lane is
+  the page loop, which carves nodes from per-kind bump pages in the
+  document arena. On a short page allocation it hands the rest of the
+  document to the classic path, and when the arena is exhausted the pool
+  serves a malloc'd extension block — so one tree can hold nodes that are
+  gigabytes apart. The page loop still wrote its edges
+  (`parent_off`, `next_sibling_off`, `first_child_off`,
+  `first_attribute_off`, `ns_cache_off`, text content, owner-doc) with a
+  raw `(int32_t)` pointer-difference cast; a delta beyond `INT32_MAX`
+  truncates to a small integer, decoding produces a wild pointer, and
+  serializing that tree crashes. Every page-loop write now goes through
+  `leptris_compact_int32_encode_doc_inline`, whose out-of-range entries
+  are tagged with the document — the page-loop twin of the classic-path
+  fix in #2371.
 
-Tree edges in the compact DOM are self-relative `int32` offsets:
-`parent_off`, `next_sibling_off`, `first_child_off`, `first_attribute_off`,
-`ns_cache_off`, `name_off`, `content_off`, `owner_doc_off`. The classic
-path already had an overflow-aware encoder — `leptris_compact_int32_encode_doc_inline`
-— with an `INT32_MIN` sentinel and a document-tagged overflow table
-(#2371). The page loop had been missed: it still wrote every edge with
-a raw `(int32_t)` pointer-difference cast.
+The reproducer's numbers explain why this stayed hidden: the arena uses
+4433792 of 4433798 bytes, and one short allocation tips the remainder into
+an extension block more than 2 GB away on macOS arm64.
 
-In-range deltas are fine. A heap-to-arena delta beyond `INT32_MAX`
-truncates to an arbitrary small integer; decoding it produces a wild
-pointer. Serializing that tree walks the corrupted sibling pointer and
-crashes.
+```c
+/* The reported path: parse, then serialize a child. */
+LeptrisDocument doc = leptris_parse_file("Document Templates.xml", NULL);
+LeptrisElement child = leptris_element_first_child_any(
+    leptris_document_root(doc));
+char* xml = leptris_element_serialize(child, NULL);   /* crashed before */
 
-## The fix
+leptris_free_string(xml);
+leptris_document_free(doc);
+```
 
-Every page-loop write now goes through the document-aware encoder:
+## Upgrade
 
-- `dp_pl_init_text`: parent, content (via
-  `leptris_textnode_set_content_ptr_doc`), owner-doc;
-- `dp_pl_init_elem`: parent, name;
-- the five child/sibling wiring sites and the `first_attribute_off` /
-  `ns_cache_off` stores.
+- Engine: tag `v1.10.4`.
+- Ruby: `gem install leptris -v 1.10.4.0`.
+- Python: `pip install leptris==1.10.4.0`.
+- TypeScript/WASM: `npm install leptris@0.1.112`.
+- No behavior change: serialized output is byte-identical, the crash is
+  gone.
 
-In-range deltas keep the plain inline subtraction, so the hot path is
-unchanged.
+## References
 
-The regression test, `test_page_loop_spill`, parses and serializes the
-1.2 MB fixture — from the lutaml/ea spec data, BSD-2-Clause — whose
-arena lands byte-tight. It crashes on 1.10.3 and passes after the fix.
-
-1.10.4 ships with gem 1.10.4.0, PyPI 1.10.4.0 and npm 0.1.112, all
-registry-verified.
+- [#2384](https://github.com/leptris/leptris/issues/2384) — the report,
+  with the 1.2 MB fixture that reproduces it.
+- [#2371](https://github.com/leptris/leptris/issues/2371) — the classic
+  path's cast fix, which this completes.
+- [The changelog](/changelog) · [internals & FFI](/docs/internals)

@@ -1,72 +1,118 @@
 ---
-title: 'Both worlds memoize — the gem 1.9.x performance arc'
-description: 'Readonly documents were 13–36× faster by memoizing everything. Writable documents got the same treatment through a mutation-version cache — 29× on namespace inspection, readonly parity across the board. Here is how invalidation works, and what it cost.'
+title: 'leptris gem 1.9.x — writable documents now read as fast as readonly ones'
+description: 'Readonly documents were already 13–36× faster through memoization. The 1.9 line gives writable documents the same treatment via a mutation-version cache: 29× on namespace inspection and 11× on children, at readonly parity.'
 pubDate: 2026-08-27
 author: 'the leptris team'
-tags: ['ruby', 'benchmarks', 'release']
+tags: ['release', 'ruby', 'performance', 'benchmarks', 'api']
 ---
 
-For most of the gem's life there were two performance worlds. Parse with
-`readonly: true` and reads were memoized aggressively — they cannot go
-stale, because mutation is forbidden. Parse writable — the default, the
-DOM-editing shape Nokogiri users know — and every read paid full freight,
-every time. Measured honestly: **namespace inspection on a 300-element
-writable document ran 47× slower than the same readonly loop.**
+If you parse with the gem's default — a writable document — every read
+used to pay full freight, every time. The 1.9 line (1.9.2 → 1.9.17)
+closes that gap: writable documents now memoize reads through a
+per-document mutation version, so the DOM-editing workload Nokogiri
+users know (parse, query repeatedly, mutate occasionally) performs like
+the readonly one between mutations.
 
-This week's gem line (1.9.2 → 1.9.17) closed that gap, then kept going.
+## Highlights
 
-## The invalidation insight
+- **Writable memoization** — namespace inspection 29× faster, children
+  11×, both at readonly parity.
+- **Readonly loops 13–36× faster** than 1.9.2 on the same shapes.
+- **Single-node queries got their own seam** — `at_xpath` / `at_css`
+  skip the NodeSet container and one dispatch (up to 3.6×).
+- **A lifetime contract** — reads and mutations on a freed document
+  raise `UseAfterFreeError` instead of touching freed memory.
+- **UTF-8 on both faces of the boundary** — return values *and* SAX
+  callbacks.
+- **The engine's 1.7–1.9 surface adopted** — expanded-name attribute
+  access, per-attribute namespaces, recover parsing, caller-buffer
+  serialization.
 
-Reads can't memoize on writable documents because any mutation might
-stale them — that was the whole premise. But staleness has another cure:
-**invalidate**. Every node-level mutation in the binding already passes
-through one gate (`ensure_writable!` — an audit confirmed it), plus two
-document-level mutators (`root=`, `add_pi`). A per-document **mutation
-version** advanced at those three points makes writable memoization
-sound: each memoized read stores the version it was computed under; any
-bump discards it.
+## What's new
 
-The first implementation used one shared version stamp per node — and
-the mutation-invalidation test matrix killed it before any benchmark
-could flatter it: one field's recompute restamps the node, resurrecting
-every *other* field's stale memo. The shipped design gives each memoized
-field its own stamp.
+### Features and API
 
-## The numbers (published-gem A/B, committed harness)
+Reads on a writable document are now cached and invalidated by
+mutation, with nothing to opt into:
 
-| loop | before | after | |
-|---|---|---|---|
+```ruby
+doc = Leptris::XML.parse(xml)   # writable — memoizes, invalidates on write
+doc.root.namespaces             # cached
+doc.root[:id] = "x"             # advances the document's mutation version
+doc.root.namespaces             # recomputed, then cached again
+
+doc.at_xpath("//book[1]")       # single-node seam: no NodeSet allocated
+```
+
+`readonly: true` still freezes the document (mutations raise
+`ReadOnlyError`) and memoizes unconditionally, which is the cheaper
+contract when you never write. Freed-document misuse now raises:
+
+```ruby
+doc.free
+doc.root.name                   # => Leptris::XML::UseAfterFreeError
+```
+
+### How invalidation stays sound
+
+Reads could not memoize on writable documents because any mutation might
+stale them — that was the premise. But staleness has another cure:
+**invalidate**. Every node-level mutation in the binding passes through
+one gate (`ensure_writable!`, confirmed by an audit), plus two
+document-level mutators (`root=`, `add_pi`). A per-document mutation
+version advanced at those points makes writable memoization sound: each
+memoized read stores the version it was computed under, and any bump
+discards it.
+
+The first implementation used one shared version stamp per node, and the
+mutation-invalidation matrix killed it before any benchmark could
+flatter it — one field's recompute restamped the node, resurrecting every
+*other* field's stale memo. The shipped design gives each memoized field
+its own stamp.
+
+## Performance
+
+Published-gem A/B, committed harness (`bundle exec ruby
+benchmark/read_paths.rb`, in the gem):
+
+| loop | before | after | margin |
+|---|---:|---:|---|
 | namespaces (readonly) | 0.62 s | 0.017 s | 36× |
 | attributes (readonly) | 0.63 s | 0.048 s | 13× |
 | namespaces (writable) | 0.37 s | 0.013 s | **29× — readonly parity** |
 | children (writable) | 0.15 s | 0.014 s | **11× — readonly parity** |
 | `at_xpath` loop | 0.011 s | 0.0045 s | 2.5× |
 
-Every number reproduces from the repo:
-`bundle exec ruby benchmark/read_paths.rb`. The harness is committed —
-it caught its own PR's regression the day it landed.
+The harness is committed and caught its own PR's regression the day it
+landed. Writable namespace inspection had measured 47× slower than the
+same readonly loop before the arc.
 
-## What else rode along
-
-- **Single-node queries** (`at_xpath`/`at_css`) got a container-free
-  seam — no NodeSet, no result handle, one fewer dispatch.
-- **Element-hinted batch materialization**: the XPath batch API fills a
-  node-kind array the binding used to discard; element entries now skip
-  the per-node type dispatch. (The kind enum folds CDATA into TEXT —
-  XPath's data model — so only ELEMENT is hintable; the spec caught
-  that.)
-- **UTF-8 everywhere**: both faces of the C boundary — returns *and*
-  SAX callbacks.
-- **A lifetime contract**: freed-document reads and mutations raise
-  `UseAfterFreeError` instead of reading freed memory.
-- The lockstep symbol audit is a rake task, CI-gated.
-
-## Honest floors
+### Honest floors
 
 Both memo worlds now sit at the Ruby dispatch floor (~7 method calls per
 read); SAX and NodeSet unions sit at the C floor. The next real jumps
-live upstream: [batch-context XPath eval][560] and the pull-attribute
-batch. Two asks, filed, waiting.
+live upstream — [batch-context XPath eval][560] and the pull-attribute
+batch — both filed, both waiting.
 
-[race]: /benchmarks 'The race, per language'
-[560]: https://github.com/leptris/leptris/issues/560 'leptris#560'
+## Upgrade
+
+- `gem install leptris -v 1.9.17` — or `gem "leptris"` for the latest
+  1.9.x; precompiled platform gems need no system library.
+- The 1.9 line rides the engine's 1.7–1.9 surface; every gem release
+  from 1.9.86 onward pins its engine and passes the lockstep symbol
+  audit in CI (`rake audit:symbols` ships in the gem).
+- Behavior change: reads on a freed document now raise
+  `UseAfterFreeError` instead of reading freed memory, and both faces of
+  the C boundary return UTF-8.
+
+## References
+
+- [The changelog](/changelog) · [the benchmarks](/benchmarks) ·
+  [Ruby docs](/docs/ruby) — the read-performance section covers the
+  versioned cache.
+- [leptris#560](https://github.com/leptris/leptris/issues/560) —
+  batch-context XPath eval, the next upstream lever.
+- [leptris-ruby](https://github.com/leptris/leptris-ruby) —
+  `benchmark/read_paths.rb` reproduces every row above.
+
+[560]: https://github.com/leptris/leptris/issues/560

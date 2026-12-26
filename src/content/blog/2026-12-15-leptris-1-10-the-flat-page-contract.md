@@ -1,71 +1,101 @@
 ---
-title: 'leptris 1.10 — the flat-page contract: every scoreboard row at or ahead'
-description: 'The 1.10.0 release turns the #2352 page loop into the default parse lane — unified +8/+12 tree edges, per-kind bump pages, and a big-endian SWAR first-hit fix — while the DOM walk cut takes every published row to ahead-or-parity.'
+title: 'leptris 1.10.0 — the fast parse lane is now the default'
+description: 'The page-loop parser that carried the 1.9 wave becomes the default lane in 1.10.0, with no public-header change and a big-endian scan fix for s390x. Every published scoreboard row — parse, serialize, mutation, SAX, XSLT, HTML — now reads ahead of or at parity with the incumbents.'
 pubDate: 2026-12-15
 author: 'the leptris team'
-tags: ['release', 'performance', 'parser']
+tags: ['release', 'performance', 'parser', 'benchmarks']
 ---
 
-The 1.10.0 release is the end of a two-month campaign to make every
-published scoreboard row read **ahead of or at parity with** every
-incumbent — pugixml, libxml2, libxslt, and nokogiri — and it closes
-with the parse lane that the whole campaign was built around.
+1.10.0 is the release where the parser work behind the 1.9 wave becomes
+the lane every user gets by default. Nothing in your code changes: the
+public headers are byte-identical, handles stay stable for the document's
+lifetime, and the whole suite passes unmodified. What changes is that the
+fastest parse path no longer needs an opt-in.
 
-## The flat-page contract
+## Highlights
 
-The parser's tree pages used to be one layout for every node kind: a
-fixed-size element with room for the biggest shape. The #2352
-campaign replaced that with a **flat-page contract**: every
-child-bearing node carries its two tree edges at fixed offsets —
-`parent_off` at +8 and `next_sibling_off` at +12 — so the walkers
-decode one unified edge without asking the node what kind it is, and
-storage is carved from per-kind bump pages (elements on element
-pages, attributes on attribute pages, text on text pages).
+- **The page loop is the default lane** — the register-promoted loop over
+  per-kind bump pages now runs for every parse; `LEPTRIS_PAGE_LOOP=0`
+  selects the classic lane when you need to bisect.
+- **Every published row at or ahead** — DOM parse, serialize, mutation,
+  SAX, XSLT and HTML measure ahead of or at parity with pugixml, libxml2,
+  libxslt and nokogiri.
+- **Tree traversal reaches parity with libxml2** — 1.41 → 0.93 µs CPU on
+  the traversal shape, closing the last visible loss row.
+- **Append passes pugixml** — 140 → 112 µs against pugixml's 118 µs.
+- **Big-endian scans find the first byte** — the s390x page-loop scan no
+  longer stalls on text that ends in `=` before a `<`.
 
-Phases 1–3 shipped across the 1.9.x line:
+## What changed
 
-- unified +8/+12 tree edges + per-kind bump pages
-- the register-promoted page loop behind `LEPTRIS_PAGE_LOOP=1`
-- in-loop multi-attr delegation, plus a nightly fuzz soak leg
+### The default parse lane
 
-1.10.0 turns the page loop on **by default**; `LEPTRIS_PAGE_LOOP=0`
-selects the classic lane for bisection. Zero public-header diff —
-handles stay stable for the document's lifetime, and the full suite
-passes unmodified.
+The tree pages behind the DOM use a flat-page contract: every
+child-bearing node carries its two tree edges at fixed offsets (`+8`
+parent, `+12` next-sibling), so walkers decode one unified edge without
+asking the node what kind it is, and storage is carved from per-kind bump
+pages — elements on element pages, attributes on attribute pages, text on
+text pages. The loop over those pages is register-promoted and keeps
+multi-attribute work in-loop.
 
-## The big-endian SWAR fix
+Phases 1–3 shipped across the 1.9.x line behind `LEPTRIS_PAGE_LOOP=1`,
+with a nightly fuzz soak leg and a forced-lane CI leg. 1.10.0 turns it on
+for everyone and keeps the escape hatch:
 
-The page loop's SWAR text probes look for `<` with a haszero
-subtraction: `(x - 0x0101…) & ~x & 0x8080…`. On a runtime big-endian
-load the borrow chain runs toward *earlier* memory bytes, so a text
-run ending `=` before `<` can light the `=` lane ahead of the true
-hit. The s390x qemu lane found it the honest way — the page-loop scan
-stalled on itself on `<OMB>AB==</OMB>`. Every probe (`dp_find_lt16`,
-`dp_text_probe32`, `dp_pl_find_lt`, `dp_pl_find_lt_guarded`) now
-converts the loaded word to little-endian lane order at the boundary,
-so the lowest marked lane is always the first matching byte.
+```bash
+LEPTRIS_PAGE_LOOP=0 ./your-app   # classic lane, for bisection only
+```
 
-## The rows
+There is nothing to migrate. Parsing, XPath, serialization and the
+bindings keep the same API and the same output.
 
-The 1.9.470 wave shipped just ahead of 1.10.0 and set the table:
+### Fixes
 
-- **DOM walk**: `first_child_any`/`next_sibling_any`/`children` decode
-  the unified +12 edge directly — Tree Traversal 1.41 → 0.93 µs CPU,
-  flipping the traffic-lanes loss to parity with libxml2 (the
-  bindings' wrap-free `leptris_node_visit` walk rides the same cut).
-- **SAX**: one-shot fast path, 2.0–9.9× ahead of libxml2 on all rows.
-- **Serialize**: seeded buffer detach + single-pass probe+memcpy for
-  clean long text spans (`serialize_text` −40%, `serialize_attr`
-  −35% on the CI A/B).
-- **Append**: `create_child` takes the proven-fresh splice inline —
-  140 → 112 µs vs pugixml's 118.
+- **Big-endian SWAR probes marked the wrong lane.** The haszero
+  subtraction's borrow chain can light a `0x01` lane on the side the
+  borrow runs toward — toward earlier memory bytes on a raw big-endian
+  load — so a text run ending `=` before `<` marked the `=` lane ahead of
+  the true hit, and the s390x page-loop scan stalled on itself
+  (`<OMB>AB==</OMB>`). `dp_find_lt16`, `dp_text_probe32`, `dp_pl_find_lt`
+  and `dp_pl_find_lt_guarded` now convert the loaded word to little-endian
+  lane order at the boundary, and the classic probes return the first of
+  several `<` in one probe word.
 
-On the 2026-12-17 ubuntu-latest CI artifact (commit `8ab179a3`): DOM
-parse 10.6× libxml2, XPath 6.9–23.9×, SAX 2.6–2.9×, append 3.2×
-pugixml, attribute access 4.64×. Every row is tracked with its
-harness on the [XML benchmarks](/benchmarks/xml/) and
-[XSLT benchmarks](/benchmarks/xslt/) pages; the full mission
-scoreboard lives in the repository's `docs/MISSION-PLAN.md`.
+## Performance
 
-1.10.0 ships in lockstep with gem 1.10.0.0, PyPI 1.10.0.1 and npm
-0.1.108, all registry-verified.
+The 1.9.470 wave set the table the day before; 1.10.0 rides the same
+cuts as the default lane.
+
+| shape | before | after | baseline |
+|---|---:|---:|---|
+| tree traversal (DOM walk) | 1.41 µs | **0.93 µs** | parity with libxml2 |
+| append (`create_child`) | 140 µs | **112 µs** | pugixml 118 µs |
+| `serialize_text` | — | **−40%** | CI A/B |
+| `serialize_attr` | — | **−35%** | CI A/B |
+| SAX one-shot fast path | — | **2.0–9.9×** | libxml2 |
+
+A later ubuntu-latest CI artifact (2026-12-17, commit `8ab179a3`) reads:
+DOM parse 10.6× libxml2, XPath 6.9–23.9×, SAX 2.6–2.9×, append 3.2×
+pugixml, attribute access 4.64×. Every row is tracked with its harness on
+the [XML benchmarks](/benchmarks/xml/) and
+[XSLT benchmarks](/benchmarks/xslt/) pages — including the rows that sit
+at parity rather than ahead.
+
+## Upgrade
+
+- Engine: tag `v1.10.0`.
+- Ruby: `gem install leptris -v 1.10.0.0`.
+- Python: `pip install leptris==1.10.0.1`.
+- TypeScript/WASM: `npm install leptris@0.1.108`.
+- **Behavior change to know:** the page loop is now the default parse
+  lane. If you are bisecting a parse issue, set `LEPTRIS_PAGE_LOOP=0` to
+  compare against the classic lane.
+
+## References
+
+- [#2352](https://github.com/leptris/leptris/issues/2352) — the flat-page
+  node contract (phases 1–4).
+- [#2298](https://github.com/leptris/leptris/issues/2298) — the SWAR
+  first-hit law the big-endian fix follows.
+- [The changelog](/changelog) · [XML benchmarks](/benchmarks/xml/) ·
+  [XSLT benchmarks](/benchmarks/xslt/) · [parsing models](/docs/parsing)
