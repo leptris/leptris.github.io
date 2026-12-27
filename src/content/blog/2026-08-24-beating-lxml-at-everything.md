@@ -64,6 +64,48 @@ constructs elements at 0.026 µs each while the whole API surface stays in
 Python, its methods attached onto the C type. Only the measured hotspot
 moved, which is why nothing about the API changed.
 
+## The three rows that fell, one by one
+
+Each of the three rows the 1.4/1.5 sprint still lost fell to a different
+change:
+
+- **Plain node-set queries** — nodesets materialize through
+  `leptris_xpath_result_get_nodes`, one batch FFI call when every result
+  node is an element: `//book` (100 results) 30.4 → 16.4 µs, then
+  `Element` construction moved into C to take the rest.
+- **Unions** — the same batch path: `//author | //title` (200 results)
+  63.4 → 34.4 µs before the accelerator.
+- **Traversal** — `iter()` / `iterdescendants()` delegate the subtree walk
+  to the engine: one `descendant-or-self` / `descendant` XPath evaluation
+  at C speed plus batch materialization, replacing about two FFI
+  dispatches per element (291 → 58 µs).
+
+The 1.5.0 line also carries `Element.sourceline` (lxml parity, via
+`leptris_node_line`), bulk child fill from four children up, and
+document-scoped XPath errors.
+
+## The accelerator, precisely
+
+`leptris._leptrisaccel` is an abi3 C extension of roughly 180 lines. It
+defines a C heap type that constructs an `Element` at 0.026 µs, and the
+existing Python methods are attached onto that type, so the whole public
+API surface is unchanged. There was one measured hotspot in the binding
+and it is the only thing that moved.
+
+The wheel ships compiled. Without a toolchain the package degraded to an
+equivalent pure-Python class — `LEPTRIS_PURE=1` forced it — until 1.9.0
+removed the fallback: the accelerator is now a required component, and an
+sdist install without a toolchain fails loudly instead of quietly
+slowing down.
+
+## The wheel matrix
+
+Five cp39-abi3 wheels plus the sdist: macOS arm64 and x86_64, manylinux
+x86_64 and aarch64, Windows. The 1.6.0 build had silently skipped the
+manylinux aarch64 wheel (cross-arch emulation was not configured); the
+release workflow now builds it natively on an `ubuntu-24.04-arm` runner,
+and the release confirms the accelerator is inside every wheel.
+
 ## Use it
 
 ```python

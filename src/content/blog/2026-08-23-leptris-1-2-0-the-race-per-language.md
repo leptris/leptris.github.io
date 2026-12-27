@@ -85,6 +85,39 @@ root.xpath("//t:title", namespaces={"t": "https://example.org/types"})
 - **A reparse lost the bindings.** Element and attribute names now
   serialize as `prefix:name`.
 
+## How namespace-bound matching works
+
+XPath 1.0 gives a prefixed name test no meaning by itself: the spec says
+the prefix in the expression is bound to a namespace *by the host
+language*, not by the document. Before 1.2.0 the engine compared the
+prefix it found in the expression with the prefix the document wrote; a
+document that used another prefix for the same URI, or a default
+namespace, did not match.
+
+Now the host binds the prefix: `leptris_xpath_ns_set_add(ns, "t", uri)`
+records the mapping, and every prefixed name test in the expression is
+compared by namespace URI. An element matches when it carries the bound
+namespace through any prefix or as the default namespace — the spelling
+the document chose is irrelevant. The same rule reaches the prefix
+wildcard: `//t:*` selects only the elements in `t`'s namespace.
+
+XPointer already had a syntax for the same idea: an
+`xmlns(prefix=uri)` component in a pointer now binds the subsequent
+`xpointer()` bodies instead of being skipped.
+
+## The language bindings
+
+The C API is the engine; the bindings follow it. The Ruby gem gained
+`Leptris::XML::Document.create`, which builds an empty document with its
+own pool — no sentinel parse — plus `Document#root=` and `Attr#to_xml`.
+The Python binding has its own repository and publishes to PyPI as
+`leptris`, with an lxml-shaped API: `find`/`findall` accept full XPath 1.0
+and `xpath` takes a namespace map. And the Rust bindings (crate
+`leptris`, `bindings/rust`) landed in the same line: safe
+`Document`/`Element` wrappers with `Drop`, a `LeptrisStatus` to `Result`
+error mapping, attribute and child iteration, mixed-nodeset XPath
+accessors and SAX with closures, with CI on ubuntu, macOS and Windows.
+
 ## Performance
 
 Different audiences race different incumbents, so the matrices are
