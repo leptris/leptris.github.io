@@ -116,6 +116,15 @@ pattern **`{YYYY-MM-DD}-{slug}.md`** (or `.mdx`) — e.g.
 `src/content.config.ts`, and `test/site.spec.ts` enforces the filename
 pattern — keep both green when adding posts.
 
+Per-version release notes are changelog entries, not posts: when a release
+train adds up to a story it gets **one digest post** whose title names the span
+and the through-line, with a per-version list inside it. The per-version posts
+then move to `src/content/blog-archive/` — outside the collection glob, so they
+stop building, listing and feeding — and `astro.config.mjs` redirects each old
+URL to the digest's per-version anchor (Astro keeps the fragment in the
+generated stub page). Never delete an archived post: a published URL is
+forever, and `test/site.spec.ts` fails if one loses its redirect.
+
 Code blocks are Shiki-highlighted (single `github-dark` theme — panels are
 lapis in both modes): `<CodeBlock lang code title />` wraps Astro's `Code`
 component; `CodeTabs.vue` receives pre-rendered Shiki HTML as props (built

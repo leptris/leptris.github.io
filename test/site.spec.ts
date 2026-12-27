@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import astroConfig from '../astro.config.mjs';
 import { DOCS_NAV, NAV, SITE, VERSIONS } from '../src/data/site';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -116,6 +117,50 @@ describe('blog posts', () => {
   it('filenames follow the {date}-{slug}.md(x) pattern', () => {
     for (const file of readdirSync(blogDir)) {
       expect(DATE_PREFIX.test(file), `${file} should match ${'{date}-{slug}.md(x)'}`).toBe(true);
+    }
+  });
+});
+
+describe('folded release-train posts', () => {
+  // A per-version post folded into a digest moves to src/content/blog-archive/
+  // — outside the blog collection, so it stops building, listing and feeding.
+  // Its published URL is still forever: every archived post must redirect to
+  // an anchor in the digest that replaced it, and that anchor must exist.
+  const archiveDir = join(root, 'src/content/blog-archive');
+  const blogDir = join(root, 'src/content/blog');
+  const redirects = (astroConfig as { redirects?: Record<string, string> }).redirects ?? {};
+  const archived = existsSync(archiveDir)
+    ? readdirSync(archiveDir).filter((file) => /\.(md|mdx)$/.test(file))
+    : [];
+  const slugOf = (file: string) => file.replace(/\.(md|mdx)$/, '');
+
+  it('every archived post keeps its URL: a redirect covers it', () => {
+    expect(archived.length).toBeGreaterThan(0);
+    for (const file of archived) {
+      expect(redirects[`/blog/${slugOf(file)}`], `${file} has no redirect`).toBeDefined();
+    }
+  });
+
+  it('no archived post is still in the blog collection', () => {
+    const live = new Set(readdirSync(blogDir));
+    for (const file of archived) {
+      expect(live.has(file), `${file} is both live and archived`).toBe(false);
+    }
+  });
+
+  it('every redirect lands on an anchor its target post carries', () => {
+    for (const [from, to] of Object.entries(redirects)) {
+      const [path, anchor] = to.split('#');
+      const slug = path.replace(/^\/blog\//, '').replace(/\/$/, '');
+      const post = ['md', 'mdx']
+        .map((ext) => join(blogDir, `${slug}.${ext}`))
+        .find((candidate) => existsSync(candidate));
+      expect(post, `${from} redirects to a post that does not exist (${slug})`).toBeDefined();
+      expect(anchor, `${from} redirects without an anchor`).toBeDefined();
+      expect(
+        readFileSync(post as string, 'utf8'),
+        `${post} is missing id="${anchor}"`,
+      ).toContain(`id="${anchor}"`);
     }
   });
 });
