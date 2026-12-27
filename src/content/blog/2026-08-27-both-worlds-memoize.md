@@ -68,7 +68,55 @@ The first implementation used one shared version stamp per node, and the
 mutation-invalidation matrix killed it before any benchmark could
 flatter it — one field's recompute restamped the node, resurrecting every
 *other* field's stale memo. The shipped design gives each memoized field
-its own stamp.
+its own stamp. `readonly: true` is one-way — `Document#readonly!` freezes
+the document — so a readonly document's memo has no version to check at
+all.
+
+## The rest of the 1.9 line
+
+The line is wider than the cache. The 1.9.0 release adopted the engine's
+1.7–1.9 surface: expanded-name attribute access
+(`Element#attribute_ns(uri, local)` and `#has_attribute_ns?`, with XML
+Namespaces 1.0 semantics), per-attribute namespace accessors
+(`Attr#prefix` as written, `Attr#namespace_uri` resolved at read time),
+`Leptris::XML.parse(xml, recover: true)` for libxml2's
+`XML_PARSE_RECOVER` semantics, and caller-buffer serialization (`#to_xml`
+rides `leptris_document/element_serialize_into`, reusing one serialization
+through a per-document cache invalidated on mutation).
+
+Around the cache: 1.9.3 completed the readonly read-path cache over a
+dozen more readers and made every string crossing the C boundary arrive
+UTF-8; 1.9.7 made `DocumentFragment` searchable and added
+`Document#last_error_position`; 1.9.11 stopped materialized NodeSets
+re-batching; 1.9.8 added the `rake audit:symbols` lockstep drift detector,
+which CI now runs; and 1.9.5 committed the read-path harness
+(`benchmark/read_paths.rb`) that produced the table above.
+
+## What is memoized
+
+The cache is per-reader, not a blob. 1.6.1 memoized the first four
+readers — names, content, children NodeSets, attribute hashes; 1.9.3
+completed the set over `namespace`, `namespace_definitions`,
+`namespaces`, `keys`, `values`, `attribute_nodes`, `element_children`,
+`path`, `css_path`, the text, comment, CDATA and PI content, and
+`Document#processing_instructions`. Writable documents cache through the
+same readers, each field stamped with the mutation version it was
+computed under.
+
+The boundary is the method: a memoized read is not skipped, it is made
+cheap. That is why the floors are the Ruby dispatch floor rather than the
+C floor — the remaining cost is the call chain, not the walk.
+
+## The lifetime contract, and its price
+
+1.9.5 extended the guard to every borrowed handle: a `c_ptr`-dereferencing
+read or mutation on a `Node`, `Element`, `Text`, `Comment`, `CDATA` or PI
+raises `Leptris::XML::UseAfterFreeError` once the owning document has
+been freed. Before it, `doc.free` followed by `node.name` read freed
+memory silently; only `Document`'s own methods checked. Memoized readonly
+results stay check-free. 1.9.6 then made the guard the cheapest sufficient
+check — `Document#c_ptr.nil?`, since `#free` nils it — clawing back about
+20% of the guard's cost on the hottest read.
 
 ## Performance
 
