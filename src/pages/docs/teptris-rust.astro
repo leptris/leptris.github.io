@@ -28,7 +28,7 @@ import { SITE, VERSIONS } from '~/data/site';
       library entirely with the opt-in <code>vendored</code> feature — it
       compiles the checked-in engine snapshot statically and needs no
       network at build time:
-      <code>cargo add teptris --features vendored</code> (v0.3.39
+      <code>cargo add teptris --features vendored</code> (v0.3.40
       snapshot; <code>ENGINE_REV</code> reports the pin). The
       <code>teptris-descriptor</code> companion crate ships the
       no_std shared descriptor-plan ABI.
@@ -63,6 +63,18 @@ let json = dump_json_natural(&v).unwrap();
       <code>dump</code>&rsquo;s canonical literal-first output);
       <code>Document::to_toml_string_with</code> applies the same option to
       a parsed document.
+    </p>
+    <p>
+      <code>LoadOptions::strict_toml_1_0(true)</code> (0.4.7) takes the
+      engine&rsquo;s strict TOML 1.0 grammar mode through
+      <code>loads_with(input, &amp;opts)</code> or
+      <code>Document::parse_with(input, &amp;opts)</code>: the constructs
+      TOML 1.1 legalized (<code>\e</code>/<code>\xNN</code> escapes,
+      optional seconds in times, newlines, comments or trailing commas
+      inside inline tables) are rejected with <code>ParseError</code>, so
+      an accepted document is portable to a TOML 1.0-only parser. The
+      default (<code>LoadOptions::default()</code>) is the permissive TOML
+      1.1 superset.
     </p>
     <Callout kind="note">
       <p>

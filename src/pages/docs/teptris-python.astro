@@ -76,6 +76,15 @@ except teptris.TOMLDecodeError as e:
       <strong>3.0–14.0× rtoml&rsquo;s dict roundtrip</strong> (best of
       40).
     </p>
+    <p>
+      <code>loads(data, strict_toml_1_0=True)</code> (0.3.40.0) takes the
+      engine&rsquo;s strict TOML 1.0 grammar mode: the constructs TOML 1.1
+      legalized (<code>\e</code>/<code>\xNN</code> escapes, optional
+      seconds in times, newlines, comments or trailing commas inside
+      inline tables) are rejected with <code>TOMLDecodeError</code>, so an
+      accepted document is portable to a TOML 1.0-only parser. The
+      default (<code>False</code>) is the permissive TOML 1.1 superset.
+    </p>
 
     <h2 id="values">The value contract</h2>
     <table class="doc-table">

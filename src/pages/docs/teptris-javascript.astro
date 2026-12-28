@@ -47,11 +47,23 @@ teptris.engineVersion();`}
       <code>line</code>/<code>column</code> and the byte-offset
       <code>span</code> (E5).
     </p>
+    <p>
+      <code>loads(toml, &#123; strictToml10: true &#125;)</code> (0.3.48)
+      takes the engine&rsquo;s strict TOML 1.0 grammar mode: the
+      constructs TOML 1.1 legalized (<code>\e</code>/<code>\xNN</code>
+      escapes, optional seconds in times, newlines, comments or trailing
+      commas inside inline tables) are rejected with
+      <code>TeptrisError</code>, so an accepted document is portable to a
+      TOML 1.0-only parser. The default (<code>false</code>) is the
+      permissive TOML 1.1 superset; the option is typed as
+      <code>LoadOptions</code>.
+    </p>
     <Callout kind="note">
       <p>
         The typed contract lives in the package: <code>init</code>,
         <code>initApi</code>, <code>TeptrisApi</code>,
-        <code>TomlTable</code>, <code>TomlValue</code> and
+        <code>LoadOptions</code>, <code>TomlTable</code>,
+        <code>TomlValue</code> and
         <code>TeptrisError</code>. The package&rsquo;s own test suite
         type-checks a strict <code>tsc</code> consumer on every run.
       </p>
