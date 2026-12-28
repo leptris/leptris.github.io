@@ -8,7 +8,7 @@ import { SITE, VERSIONS } from '~/data/site';
 
 <BaseLayout
   title="Teptris Ruby — TOML docs"
-  description="The teptris gem: tomlib-shaped TOML for Ruby over libteptris — Time/Date datetimes, load_batch, load_lazy, schema descriptor plans, prebuilt platform gems for every supported Ruby."
+  description="The teptris gem: tomlib-shaped TOML for Ruby over libteptris — strict TOML 1.0, source-map spans, multi-error diagnostics, Time/Date datetimes, load_batch, load_lazy, schema descriptor plans, prebuilt platform gems for every supported Ruby."
 >
   <DocsShell
     crumb="Teptris — Ruby"
@@ -21,12 +21,14 @@ import { SITE, VERSIONS } from '~/data/site';
       RubyGems resolves a <strong>prebuilt platform gem</strong> where one
       exists: fat gems for x86_64/aarch64 Linux (glibc and musl), macOS
       (x86_64/arm64) and Windows (mingw and ucrt), each carrying one
-      extension per Ruby minor (3.3–4.1; Windows gems carry through 4.0 —
-      Windows Ruby 4.1 uses the source gem); 32-bit ARM, big-endian
-      s390x/ppc64le and the msvcrt-era Ruby 3.0 tier are emulated or pinned
-      builds. Every other platform gets the source gem, which compiles the
-      vendored engine with the installing Ruby&rsquo;s own toolchain — a C
-      compiler is required, and the install fails loudly without one.
+      extension per Ruby minor (3.3–4.1; the ucrt gems carry Ruby 4.1
+      since 0.3.39.6 — x64-mingw-ucrt 3.1–4.1, aarch64-mingw-ucrt
+      3.4–4.1 — while mswin Ruby 4.1 installs the source gem); 32-bit
+      ARM, big-endian s390x/ppc64le and the msvcrt-era Ruby 3.0 tier are
+      emulated or pinned builds. Every other platform gets the source
+      gem, which compiles the vendored engine with the installing
+      Ruby&rsquo;s own toolchain — a C compiler is required, and the
+      install fails loudly without one.
     </p>
     <p>
       The glibc platform gems are named <code>*-linux-gnu</code>
@@ -97,6 +99,43 @@ end`}
       <tr><td>local time</td><td><code>String</code> (the tomlib contract)</td></tr>
       <tr><td>integer / float / string / bool / array / table</td><td>the obvious Ruby types</td></tr>
     </table>
+
+    <h2 id="strict">Strict TOML 1.0, source maps, diagnostics</h2>
+    <p>
+      <code>load(src, strict: :toml_1_0)</code> (0.3.40.0 — also
+      <code>safe_load</code>, <code>load_doc</code>,
+      <code>load_file</code>) takes the engine&rsquo;s strict TOML 1.0
+      grammar mode: the constructs TOML 1.1 legalized (<code>\e</code> and
+      <code>\xNN</code> escapes, optional seconds in times, inline-table
+      newlines, comments and trailing commas) are rejected with
+      <code>Teptris::ParseError</code>, so an accepted document is
+      portable to a TOML 1.0-only parser. The default is the permissive
+      TOML 1.1 superset.
+    </p>
+    <CodeBlock
+      lang="ruby"
+      code={`Teptris::TOML.load("s = \\"\\\\e\\"\\n", strict: :toml_1_0)
+# => raises Teptris::ParseError (\\e is not a TOML 1.0 escape)
+
+doc = Teptris::TOML.load_doc("owner.name = 't'\\n")
+doc.sourcemap            # => [Teptris::Span, ...] — statement spans
+doc.span("owner.name")   # => [value_start, value_end] (or nil)
+
+Teptris::TOML.validate("a = 1\\nb = [\\nc = 2\\n")
+# => [Teptris::Diagnostic, ...] — every confirmed error, source order`}
+    />
+    <p>
+      <code>doc.sourcemap</code> returns one <code>Teptris::Span</code>
+      per statement in source order — kind (<code>:keyvalue</code>,
+      <code>:table</code>, <code>:table_array</code>,
+      <code>:comment</code>), byte offsets, 1-based line/column, the
+      dotted key text and the key and value spans.
+      <code>Teptris::TOML.validate</code> runs the parse with
+      statement-level recovery and returns a
+      <code>Teptris::Diagnostic</code> per broken statement (semantic
+      errors included); the first diagnostic is exactly what
+      <code>load</code> raises.
+    </p>
 
     <h2 id="batch">Many documents — batch and lazy</h2>
     <CodeBlock
