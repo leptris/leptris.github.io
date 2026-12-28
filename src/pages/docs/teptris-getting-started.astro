@@ -87,6 +87,16 @@ teptris_document_free(doc);`}
         keep the input buffer alive for the document&rsquo;s lifetime.
       </p>
     </Callout>
+    <p>
+      <code>teptris_options.flags = TEPTRIS_OPT_STRICT_TOML_1_0</code>
+      (0.3.40) selects the strict TOML 1.0 grammar: the constructs TOML
+      1.1 legalized (<code>\e</code>, <code>\xNN</code>, optional seconds
+      in times, inline-table newlines, comments and trailing commas) are
+      rejected with the usual line/column/span error, so an accepted
+      document is portable to a TOML 1.0-only parser
+      (<code>flags</code> is the options struct&rsquo;s first reserved
+      word; zero keeps the default TOML 1.1 superset).
+    </p>
 
     <h2 id="batch">Many documents, one call</h2>
     <p>
@@ -106,6 +116,52 @@ teptris_parse_batch(docs, lens, 3, NULL, out, st);
 /* st[i] == TEPTRIS_OK, out[i] owned — free each */`}
     />
 
+    <h2 id="sourcemap">Source maps and multi-error diagnostics</h2>
+    <p>
+      The source map (0.3.40) gives every statement in a parsed document
+      its byte-exact span, in source order — one
+      <code>teptris_span_entry</code> per key/value line, table header
+      and comment, with the 1-based line/column, the input-backed key
+      text and the key and value byte offsets:
+    </p>
+    <CodeBlock
+      lang="c"
+      title="teptris_document_sourcemap"
+      code={`teptris_sourcemap *m = teptris_document_sourcemap(doc);
+teptris_span_entry e;
+for (size_t i = 0; i < teptris_sourcemap_count(m); i++) {
+    teptris_sourcemap_get(m, i, &e);
+    /* e.kind (KEYVALUE | TABLE | TABLE_ARRAY | COMMENT), e.line,
+       e.column, e.start_offset..e.end_offset, e.key (input-backed
+       dotted path), e.key_start..e.key_end,
+       e.value_start..e.value_end */
+}
+/* resolve a dotted path to its key/value statement */
+if (teptris_sourcemap_find(m, "owner.name", 10, &e) == TEPTRIS_OK) {
+    /* e.value_start..e.value_end */
+}
+teptris_sourcemap_free(m);`}
+    />
+    <p>
+      <code>teptris_parse_diagnostics</code> runs the parse with
+      statement-level recovery and returns every confirmed error in
+      source order — one diagnostic per broken statement, semantic
+      errors included. It returns <code>TEPTRIS_OK</code> iff the list is
+      empty; the first diagnostic is exactly what
+      <code>teptris_parse</code> reports for the same input:
+    </p>
+    <CodeBlock
+      lang="c"
+      title="teptris_parse_diagnostics"
+      code={`teptris_diagnostics *d = NULL;
+teptris_status st = teptris_parse_diagnostics(data, len, NULL, &d);
+for (size_t i = 0; i < teptris_diagnostics_count(d); i++) {
+    const teptris_error *err = teptris_diagnostics_at(d, i);
+    fprintf(stderr, "%s at %zu:%zu\\n", err->message, err->line, err->column);
+}
+teptris_diagnostics_free(d);`}
+    />
+
     <h2 id="cli">The CLI</h2>
     <CodeBlock
       lang="bash"
@@ -113,6 +169,7 @@ teptris_parse_batch(docs, lens, 3, NULL, out, st);
 teptris to-json config.toml   # same tree, explicit
 teptris format config.toml    # canonical TOML
 teptris validate broken.toml  # exit 1, line:col on stderr
+teptris validate --strict-toml-1-0 file  # strict TOML 1.0 grammar (0.3.40)
 teptris version`}
     />
     <p>

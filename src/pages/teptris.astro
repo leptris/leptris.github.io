@@ -193,7 +193,9 @@ $ teptris validate broken.toml     # exit 1 with line:col on error`,
           <p>
             The TOML 1.1 draft grammar as a strict superset of 1.0 —
             <code>\e</code> and <code>\xNN</code> escapes, optional seconds,
-            inline-table newlines, trailing commas. Parse → emit → parse
+            inline-table newlines, trailing commas. An opt-in strict TOML
+            1.0 flag (<code>TEPTRIS_OPT_STRICT_TOML_1_0</code>) rejects the
+            1.1 extensions for portability validation. Parse → emit → parse
             tree-equality, byte-stable emit, ASan/UBSan/TSan suites and a
             nightly libFuzzer lane standing guard.
           </p>
@@ -206,7 +208,9 @@ $ teptris validate broken.toml     # exit 1 with line:col on error`,
             materialize only the planned keys — the descriptor plan ABI
             (<code>teptris/plan.h</code>, <code>Teptris::TOML.load_schema</code>)
             for framework adapters. Batch and lazy paths for many-document
-            corpora; zero-copy key views in C.
+            corpora; zero-copy key views in C. Source-map spans (one
+            span per statement) and multi-error diagnostics round out the
+            tooling surface.
           </p>
         </div>
         <div class="feat feat-speed reveal" data-d="3">
