@@ -34,7 +34,7 @@ export const VERSIONS = {
   gemDate: '2026-12-29',
   py: '1.10.14.0',
   pyDate: '2026-12-25',
-  rs: '1.10.24',
+  rs: '1.10.25',
   rsDate: '2026-12-29',
   js: '0.1.131',
   jsDate: '2026-12-29',
