@@ -1,14 +1,17 @@
 {
   "schema_version": 1,
-  "id": "xml-ruby-2026-09-12",
+  "id": "xml-ruby-2026-12-29",
   "language": "ruby",
-  "subject": { "name": "leptris", "version": "1.9.121.0 (gem, lockstep with libleptris 1.9.121)" },
-  "harness": {
-    "label": "leptris_vs_nokogiri.rb — same fixtures, same iteration counts",
-    "url": "https://github.com/leptris/leptris-ruby/blob/main/benchmark/leptris_vs_nokogiri.rb"
+  "subject": {
+    "name": "leptris",
+    "version": "1.10.25.0 (gem, lockstep with libleptris 1.10.25)"
   },
-  "machine": "Apple M1 Max, macOS 14.1.1, arm64; Ruby 3.4.8",
-  "date": "2026-09-12",
+  "harness": {
+    "label": "benchmark/scorecard.rb — leptris_vs_nokogiri.rb fixtures, mean per iteration",
+    "url": "https://github.com/leptris/leptris-ruby/blob/main/benchmark/scorecard.rb"
+  },
+  "machine": "x86_64-linux; Ruby 3.4.13",
+  "date": "2026-12-29",
   "stat": "mean per iteration (µs)",
   "results": [
     {
@@ -16,23 +19,23 @@
       "operation": "parse-small",
       "operation_label": "Parse small (431 B)",
       "competitor": "nokogiri",
-      "competitor_version": "1.19.4",
-      "leptris_value": 8.74,
-      "competitor_value": 11.61,
+      "competitor_version": "1.20.0",
+      "leptris_value": 7.95,
+      "competitor_value": 17.14,
       "unit": "µs",
-      "ratio": 1.33,
+      "ratio": 2.16,
       "status": "win"
     },
     {
       "tech": "xml",
       "operation": "parse-medium",
-      "operation_label": "Parse medium (12 KB)",
+      "operation_label": "Parse medium (12293 B)",
       "competitor": "nokogiri",
-      "competitor_version": "1.19.4",
-      "leptris_value": 20.38,
-      "competitor_value": 187.2,
+      "competitor_version": "1.20.0",
+      "leptris_value": 16.31,
+      "competitor_value": 191.54,
       "unit": "µs",
-      "ratio": 9.19,
+      "ratio": 11.75,
       "status": "win"
     },
     {
@@ -40,11 +43,11 @@
       "operation": "xpath-count",
       "operation_label": "XPath count(//book)",
       "competitor": "nokogiri",
-      "competitor_version": "1.19.4",
+      "competitor_version": "1.20.0",
       "leptris_value": 1.56,
-      "competitor_value": 9.38,
+      "competitor_value": 7.88,
       "unit": "µs",
-      "ratio": 6.02,
+      "ratio": 5.05,
       "status": "win"
     },
     {
@@ -52,11 +55,11 @@
       "operation": "xpath-nodeset",
       "operation_label": "XPath //book (100 nodes)",
       "competitor": "nokogiri",
-      "competitor_version": "1.19.4",
-      "leptris_value": 2.93,
-      "competitor_value": 9.81,
+      "competitor_version": "1.20.0",
+      "leptris_value": 3.15,
+      "competitor_value": 9.75,
       "unit": "µs",
-      "ratio": 3.35,
+      "ratio": 3.1,
       "status": "win"
     },
     {
@@ -64,11 +67,11 @@
       "operation": "xpath-predicate",
       "operation_label": "XPath //book[@id='50']",
       "competitor": "nokogiri",
-      "competitor_version": "1.19.4",
-      "leptris_value": 2.49,
-      "competitor_value": 56.06,
+      "competitor_version": "1.20.0",
+      "leptris_value": 3.18,
+      "competitor_value": 43.88,
       "unit": "µs",
-      "ratio": 22.55,
+      "ratio": 13.78,
       "status": "win"
     },
     {
@@ -76,11 +79,11 @@
       "operation": "xpath-complex",
       "operation_label": "XPath //book[price > 50]",
       "competitor": "nokogiri",
-      "competitor_version": "1.19.4",
-      "leptris_value": 6.29,
-      "competitor_value": 71.72,
+      "competitor_version": "1.20.0",
+      "leptris_value": 9.39,
+      "competitor_value": 63.19,
       "unit": "µs",
-      "ratio": 11.4,
+      "ratio": 6.73,
       "status": "win"
     },
     {
@@ -88,11 +91,11 @@
       "operation": "xpath-union",
       "operation_label": "XPath //author | //title",
       "competitor": "nokogiri",
-      "competitor_version": "1.19.4",
-      "leptris_value": 7.32,
-      "competitor_value": 22.16,
+      "competitor_version": "1.20.0",
+      "leptris_value": 6.14,
+      "competitor_value": 24.2,
       "unit": "µs",
-      "ratio": 3.03,
+      "ratio": 3.94,
       "status": "win"
     },
     {
@@ -100,24 +103,23 @@
       "operation": "traverse",
       "operation_label": "Tree traversal (root.traverse)",
       "competitor": "nokogiri",
-      "competitor_version": "1.19.4",
-      "leptris_value": 268.81,
-      "competitor_value": 468.38,
+      "competitor_version": "1.20.0",
+      "leptris_value": 366.39,
+      "competitor_value": 595.27,
       "unit": "µs",
-      "ratio": 1.74,
-      "status": "win",
-      "note": "formerly the one loss vs Nokogiri — fell to the batch-accessor sprint"
+      "ratio": 1.62,
+      "status": "win"
     },
     {
       "tech": "xml",
       "operation": "serialize",
       "operation_label": "Serialize (Document#to_xml)",
       "competitor": "nokogiri",
-      "competitor_version": "1.19.4",
-      "leptris_value": 25.61,
-      "competitor_value": 79.53,
+      "competitor_version": "1.20.0",
+      "leptris_value": 15.22,
+      "competitor_value": 85.05,
       "unit": "µs",
-      "ratio": 3.11,
+      "ratio": 5.59,
       "status": "win"
     }
   ]
