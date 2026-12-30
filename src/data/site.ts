@@ -40,7 +40,7 @@ export const VERSIONS = {
   jsDate: '2026-12-30',
   toml: '0.3.42',
   tomlDate: '2026-12-30',
-  tomlRuby: '0.3.41.0',
+  tomlRuby: '0.3.42.0',
   tomlRubyDate: '2026-12-30',
   tomlPy: '0.3.42.0',
   tomlPyDate: '2026-12-30',
