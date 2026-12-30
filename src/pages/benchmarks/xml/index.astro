@@ -86,11 +86,11 @@ const pyBlocks = [
   {
     title: 'Parsing a 12 KB document through Python',
     sub: 'Mean per iteration after warm-up, with garbage collection quieted during the timed loop',
-    chip: '8.1× vs lxml',
+    chip: '8.0× vs lxml',
     rows: [
-      { who: 'leptris', ver: '1.10.28.0', val: '13.6 µs', w: 12.3 },
-      { who: 'lxml', ver: '6.2.1', val: '110.9 µs', w: 100, them: true },
-      { who: 'ElementTree', ver: 'stdlib', val: '167.9 µs', w: 100, them: true },
+      { who: 'leptris', ver: '1.10.28.0', val: '13.8 µs', w: 12.5 },
+      { who: 'lxml', ver: '6.2.1', val: '110.1 µs', w: 100, them: true },
+      { who: 'ElementTree', ver: 'stdlib', val: '166.9 µs', w: 100, them: true },
     ],
   },
 ];
@@ -295,7 +295,8 @@ const pyBlocks = [
       <p>
         The binding is ahead of lxml on every measured operation and ahead
         of the standard library on every row it supports, including
-        traversal against ElementTree (1.21×).
+        traversal against ElementTree (1.22×) and C14N canonicalization
+        (2.03× vs lxml).
       </p>
 
       <p class="docs-canonical">
