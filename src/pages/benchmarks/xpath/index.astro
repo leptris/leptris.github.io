@@ -13,7 +13,7 @@ const campaign = (id: string): Campaign => {
 
 const xmlCLanes = campaign('xml-c-lanes-2026-12-30');
 const xmlRuby = campaign('xml-ruby-2026-12-30');
-const xmlPython = campaign('xml-python-2026-12-19');
+const xmlPython = campaign('xml-python-2026-12-30');
 
 const xpathRows = (c: Campaign) =>
   c.results
@@ -93,7 +93,7 @@ const deficits = frontierFor({ only: ['xpath'] });
         variable-bound predicate, which exercises the compiled-evaluation
         path with external variables, and a namespaced nodeset query.
       </p>
-      <ResultsTable rows={xpathRows(xmlPython)} competitorHead="lxml 6.0.2" />
+      <ResultsTable rows={xpathRows(xmlPython)} competitorHead="lxml 6.2.1" />
       <Provenance campaign={xmlPython} />
     </div>
   </section>

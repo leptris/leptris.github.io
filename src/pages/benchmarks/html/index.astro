@@ -13,7 +13,7 @@ const campaign = (id: string): Campaign => {
 };
 
 const htmlC = campaign('html-c-2026-12-19');
-const xmlPython = campaign('xml-python-2026-12-19');
+const xmlPython = campaign('xml-python-2026-12-30');
 const deficits = frontierFor({ only: ['html'] });
 ---
 
@@ -91,7 +91,7 @@ const deficits = frontierFor({ only: ['html'] });
         rows={xmlPython.results
           .filter((r) => r.tech === 'html')
           .map((result) => ({ result, campaign: xmlPython }))}
-        competitorHead="lxml 6.0.2"
+        competitorHead="lxml 6.2.1"
       />
       <Provenance campaign={xmlPython} />
     </div>
