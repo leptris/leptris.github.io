@@ -265,6 +265,80 @@
       "unit": "µs",
       "ratio": 519.98,
       "status": "win"
+    },
+    {
+      "tech": "xpath",
+      "operation": "xpath-q0",
+      "operation_label": "XPath — //item[@cat='c3'] (500 matches)",
+      "competitor": "pugixml",
+      "competitor_version": "1.16",
+      "leptris_value": 5.0,
+      "competitor_value": 189.0,
+      "unit": "µs",
+      "ratio": 37.8,
+      "status": "win",
+      "note": "fixed query (#2574): matches 500 of the 5000 catalog items (i % 10 == 3)"
+    },
+    {
+      "tech": "xpath",
+      "operation": "xpath-q0",
+      "operation_label": "XPath — //item[@cat='c3'] (500 matches)",
+      "competitor": "libxml2",
+      "competitor_version": "2.9.13 (SDK)",
+      "leptris_value": 5.0,
+      "competitor_value": 1685.0,
+      "unit": "µs",
+      "ratio": 337.0,
+      "status": "win",
+      "note": "fixed query (#2574): matches 500 of the 5000 catalog items (i % 10 == 3)"
+    },
+    {
+      "tech": "xpath",
+      "operation": "xpath-q1",
+      "operation_label": "XPath — count(//item)",
+      "competitor": "pugixml",
+      "competitor_version": "1.16",
+      "leptris_value": 0.6,
+      "competitor_value": 117.7,
+      "unit": "µs",
+      "ratio": 196.0,
+      "status": "win"
+    },
+    {
+      "tech": "xpath",
+      "operation": "xpath-q1",
+      "operation_label": "XPath — count(//item)",
+      "competitor": "libxml2",
+      "competitor_version": "2.9.13 (SDK)",
+      "leptris_value": 0.6,
+      "competitor_value": 181.2,
+      "unit": "µs",
+      "ratio": 302.0,
+      "status": "win"
+    },
+    {
+      "tech": "xpath",
+      "operation": "xpath-q2",
+      "operation_label": "XPath — //item[price > 50.00] (2500 matches)",
+      "competitor": "pugixml",
+      "competitor_version": "1.16",
+      "leptris_value": 137.0,
+      "competitor_value": 377.6,
+      "unit": "µs",
+      "ratio": 2.76,
+      "status": "win"
+    },
+    {
+      "tech": "xpath",
+      "operation": "xpath-q2",
+      "operation_label": "XPath — //item[price > 50.00] (2500 matches)",
+      "competitor": "libxml2",
+      "competitor_version": "2.9.13 (SDK)",
+      "leptris_value": 137.0,
+      "competitor_value": 2355.9,
+      "unit": "µs",
+      "ratio": 17.2,
+      "status": "win"
     }
   ]
 }
