@@ -116,10 +116,10 @@
       "operation_label": "SAX parse — text-heavy 2 MB",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 86.4,
-      "competitor_value": 862.8,
+      "leptris_value": 86.0,
+      "competitor_value": 863.0,
       "unit": "µs",
-      "ratio": 9.99,
+      "ratio": 10.03,
       "status": "win"
     },
     {
@@ -128,11 +128,12 @@
       "operation_label": "SAX parse — attr-heavy (5k attrs)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 1243.5,
-      "competitor_value": 2299.1,
+      "leptris_value": 820.0,
+      "competitor_value": 2334.0,
       "unit": "µs",
-      "ratio": 1.85,
-      "status": "win"
+      "ratio": 2.85,
+      "status": "win",
+      "note": "refreshed 2026-12-30 by leptris/leptris#2578 (#2568)"
     },
     {
       "tech": "xml",
@@ -140,10 +141,10 @@
       "operation_label": "SAX parse — pretty-printed 1 MB",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 2172.9,
-      "competitor_value": 5962.6,
+      "leptris_value": 2076.0,
+      "competitor_value": 5986.0,
       "unit": "µs",
-      "ratio": 2.74,
+      "ratio": 2.88,
       "status": "win"
     },
     {
@@ -152,11 +153,12 @@
       "operation_label": "SAX parse — catalog (5000 items)",
       "competitor": "libxml2",
       "competitor_version": "2.9.13 (SDK)",
-      "leptris_value": 590.9,
-      "competitor_value": 1174.2,
+      "leptris_value": 471.0,
+      "competitor_value": 1160.0,
       "unit": "µs",
-      "ratio": 1.99,
-      "status": "win"
+      "ratio": 2.46,
+      "status": "win",
+      "note": "refreshed 2026-12-30 by leptris/leptris#2578 (#2568)"
     },
     {
       "tech": "xml",
