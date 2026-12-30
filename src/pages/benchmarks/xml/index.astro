@@ -14,11 +14,11 @@ const campaign = (id: string): Campaign => {
   return found;
 };
 
-const xmlCMatrix = campaign('xml-c-matrix-2026-12-19');
-const xmlCPugixmlMutation = campaign('xml-c-pugixml-mutation-2026-11');
-const xmlCPugixmlWrites = campaign('xml-c-pugixml-writes-2026-11');
-const xmlCLanes = campaign('xml-c-lanes-2026-12-14');
-const xmlRuby = campaign('xml-ruby-2026-12-29');
+const xmlCMatrix = campaign('xml-c-matrix-2026-12-30');
+const xmlCPugixmlMutation = campaign('xml-c-pugixml-mutation-2026-12-30');
+const xmlCPugixmlWrites = campaign('xml-c-pugixml-writes-2026-12-30');
+const xmlCLanes = campaign('xml-c-lanes-2026-12-30');
+const xmlRuby = campaign('xml-ruby-2026-12-30');
 const xmlRubySerialbench = campaign('xml-ruby-serialbench-2026-09');
 const xmlPython = campaign('xml-python-2026-12-19');
 
@@ -32,56 +32,52 @@ const deficits = frontierFor({ only: ['xml'] });
 const cParseBlocks = [
   {
     title: 'DOM parsing of a 2 MB text-heavy document, measured in C',
-    sub: 'Minimum of 20 iterations; Release builds with identical flags on the same machine',
-    chip: '3.4× vs pugixml',
+    sub: 'bench_matrix: min of 3 runs × 120 iterations; Release + LTO, same binary, same machine',
+    chip: '1.67× vs pugixml',
     rows: [
-      { who: 'libleptris', val: '191 µs', w: 29.8 },
-      { who: 'pugixml', val: '642 µs', w: 100, them: true },
+      { who: 'libleptris', val: '311 µs', w: 59.8 },
+      { who: 'pugixml', val: '520 µs', w: 100, them: true },
     ],
   },
 ];
 
 const cWritesBlocks = [
   {
-    title: 'The mutation scoreboard — create + append + free, vs pugixml (the #2132 wave, v1.9.447)',
-    sub: 'Same-runner CI legs, min-of-N least-noise protocol, pugixml pinned to 1.14 on every leg, behavior-probed on the released artifacts',
-    chip: 'x86_64 25% faster · arm64 29% faster · macOS −13% (kept in view)',
+    title: 'The mutation scoreboard — create + append + free, vs pugixml (2026-12-30 refresh)',
+    sub: 'bench_append_attr_pugixml CPU-time twin: process CPU clock, engines interleaved, Release + LTO; pugixml 1.16 (Homebrew; CI pins 1.14)',
+    chip: 'mutcycle 1.39× faster · append 1.88× · append-uniq 1.41× · attrparse 1.00× parity',
     rows: [
-      { who: 'leptris', ver: 'x86_64 · v1.9.447', val: '8.3 ns/child', w: 75 },
-      { who: 'pugixml', ver: 'x86_64 · 1.14', val: '11.1 ns/child', w: 100, them: true },
-      { who: 'leptris', ver: 'arm64 · v1.9.447', val: '14.1 ns/child', w: 71 },
-      { who: 'pugixml', ver: 'arm64 · 1.14', val: '19.8 ns/child', w: 100, them: true },
-      { who: 'leptris', ver: 'macOS · v1.9.447', val: '14.6 ns/child', w: 100 },
-      { who: 'pugixml', ver: 'macOS · 1.14', val: '12.9 ns/child', w: 88, them: true },
+      { who: 'leptris', ver: 'mutcycle · CPU time', val: '8.97 ns/child', w: 71.9 },
+      { who: 'pugixml', ver: 'mutcycle · 1.16', val: '12.48 ns/child', w: 100, them: true },
+      { who: 'leptris', ver: 'append · CPU time', val: '8.7 ns/child', w: 53 },
+      { who: 'pugixml', ver: 'append · 1.16', val: '16.4 ns/child', w: 100, them: true },
+      { who: 'leptris', ver: 'append-uniq · CPU time', val: '13.8 ns/child', w: 71.1 },
+      { who: 'pugixml', ver: 'append-uniq · 1.16', val: '19.4 ns/child', w: 100, them: true },
+      { who: 'leptris', ver: 'attrparse · CPU time', val: '1226.3 ns/doc', w: 99.6 },
+      { who: 'pugixml', ver: 'attrparse · 1.16', val: '1230.7 ns/doc', w: 100, them: true },
     ],
   },
   {
-    title: 'Append and attr-dense parse+read — same legs',
-    sub: 'append-uniq gives every child a distinct name — the pathological shape for a duplicate-rejecting index',
-    chip: 'append 3.9× x86_64 · 2.8× arm64 · attrparse 12% x86_64, 4.5% macOS',
+    title: 'Append and set-attribute — bench_matrix',
+    sub: 'Min of 3 runs × 120 iterations, Release + LTO; libxml2 measured in the same harness',
+    chip: 'append 1.18× · set-attr 2.15× vs pugixml; 5.41× and 520× vs libxml2',
     rows: [
-      { who: 'leptris', ver: 'append · x86_64', val: '8.6 ns/child', w: 26 },
-      { who: 'pugixml', ver: 'append · x86_64', val: '33.2 ns/child', w: 100, them: true },
-      { who: 'leptris', ver: 'append · arm64', val: '14.8 ns/child', w: 36 },
-      { who: 'pugixml', ver: 'append · arm64', val: '41.5 ns/child', w: 100, them: true },
-      { who: 'leptris', ver: 'append-uniq · x86_64', val: '23.0 ns/child', w: 67 },
-      { who: 'pugixml', ver: 'append-uniq · x86_64', val: '34.2 ns/child', w: 100, them: true },
-      { who: 'leptris', ver: 'attrparse · x86_64', val: '1035 ns/doc', w: 89 },
-      { who: 'pugixml', ver: 'attrparse · x86_64', val: '1168 ns/doc', w: 100, them: true },
-      { who: 'leptris', ver: 'attrparse · macOS', val: '1429 ns/doc', w: 95 },
-      { who: 'pugixml', ver: 'attrparse · macOS', val: '1497 ns/doc', w: 100, them: true },
+      { who: 'leptris', ver: 'append 10k · bench_matrix', val: '99.1 µs', w: 84.4 },
+      { who: 'pugixml', ver: 'append 10k · 1.16', val: '117.4 µs', w: 100, them: true },
+      { who: 'leptris', ver: 'set-attr 2k · bench_matrix', val: '17.0 µs', w: 46.6 },
+      { who: 'pugixml', ver: 'set-attr 2k · 1.16', val: '36.5 µs', w: 100, them: true },
     ],
   },
 ];
 
 const rubyBlocks = [
   {
-    title: 'Parsing and serializing a 12 KB document through Ruby',
-    sub: 'Identical fixtures and iteration counts from the committed matrix harness',
-    chip: '9.2× / 3.1× vs Nokogiri',
+    title: 'Parsing a 12 KB document through Ruby',
+    sub: 'Identical fixtures and iteration counts from the committed matrix harness (CI artifact, x86_64-linux, Ruby 3.4.13)',
+    chip: '14.5× parse / 5.8× serialize vs Nokogiri',
     rows: [
-      { who: 'leptris', ver: 'gem 1.9.121.0', val: '20.4 µs', w: 10.9 },
-      { who: 'Nokogiri', ver: '1.19.4', val: '187.2 µs', w: 100, them: true },
+      { who: 'leptris', ver: 'gem 1.10.27.0', val: '14.29 µs', w: 6.9 },
+      { who: 'Nokogiri', ver: '1.20.0', val: '207.4 µs', w: 100, them: true },
     ],
   },
 ];
@@ -141,31 +137,31 @@ const pyBlocks = [
         <BenchBars client:visible blocks={cParseBlocks} />
       </div>
 
-      <h3>The mutation scoreboard — create + append + free <em>(the #2132 wave, v1.9.447)</em></h3>
+      <h3>The mutation scoreboard — create + append + free <em>(2026-12-30 refresh)</em></h3>
       <div class="reveal">
         <BenchBars client:visible blocks={cWritesBlocks} />
       </div>
 
       <ResultsTable
         rows={xmlRows(xmlCPugixmlMutation)}
-        competitorHead="pugixml 1.14 (pinned, same runner)"
+        competitorHead="pugixml 1.16 (CPU time, same binary)"
       />
       <Provenance campaign={xmlCPugixmlMutation} />
 
       <Callout>
         <p>
-          <strong>The macOS leg is kept in view.</strong> Under the honest
-          min-of-4 pinned protocol the mutation cycle measures ~13% behind
-          pugixml on macOS — 14.6 vs 12.9 ns/child. It is a loss row in the
-          data and in the measured-deficits table at the foot of this page,
-          not a hidden cell. The named closing lever has already landed: the
-          release trains now build PGO&rsquo;d binaries (#2168). On arm64 the
-          attrparse row sits within ~9% of pugixml, and the instruction-diet
-          cut merged to close it (#2178, riding v1.9.447).
+          <strong>The mutation row is a win on every measured shape.</strong>
+          Under the 2026-12-30 process-CPU refresh the mutation cycle
+          measures 8.97 vs 12.48 ns/child (1.39× faster than pugixml) on
+          the same fixture that read 0.88× on the 2026-11 macOS leg — the
+          create-freshness certificate (#2478) and the later append levers
+          closed it. Append is 1.88× (same name) and 1.41× (distinct
+          names) ahead, and the attr-dense parse+read row is parity (1.00×:
+          1226.3 vs 1230.7 ns/doc, pugixml 1.16).
         </p>
       </Callout>
 
-      <h3>DOM writes and attribute-dense parse+read <em>(2026-11-12 refresh)</em></h3>
+      <h3>DOM writes — append and set-attribute <em>(2026-12-30 refresh)</em></h3>
       <ResultsTable
         rows={xmlRows(xmlCPugixmlWrites)}
         competitorHead="pugixml 1.16 (same run)"
@@ -224,11 +220,12 @@ const pyBlocks = [
       </div>
 
       <h3>Operation matrix versus Nokogiri</h3>
-      <ResultsTable rows={xmlRows(xmlRuby)} competitorHead="nokogiri 1.19.4" />
+      <ResultsTable rows={xmlRows(xmlRuby)} competitorHead="nokogiri 1.20.0 (CI artifact, x86_64-linux Ruby 3.4.13)" />
       <Provenance campaign={xmlRuby} />
       <p>
         Tree traversal was the last operation to lose against Nokogiri in
-        earlier releases and is now 1.74× ahead, following the
+        earlier releases and is now 1.69× ahead (288.1 vs 486.97 µs) on the
+        2026-12-30 CI artifact (gem 1.10.27.0), following the
         batch-accessor work recorded in the gem changelog.
       </p>
 

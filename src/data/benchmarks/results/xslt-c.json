@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "id": "xslt-c-2026-12-14",
+  "id": "xslt-c-2026-12-30",
   "language": "c",
   "subject": {
     "name": "libleptris",
-    "version": "1.10.0"
+    "version": "1.10.28"
   },
   "harness": {
-    "label": "XSLT scorecard — bench_xslt_* vs lxml/libxslt, same fixtures, Release + LTO",
+    "label": "XSLT scorecard — bench_xslt_* CPU vs in-process libxslt (lxml 6.0.2) CPU, same fixtures, Release + LTO",
     "url": "https://github.com/leptris/leptris/tree/main/benchmarks/xslt"
   },
-  "machine": "Apple M1 Max, macOS 14.1.1, arm64",
-  "date": "2026-12-14",
-  "stat": "best of 9 (lxml/transform verified via process CPU time), Release + LTO",
+  "machine": "Apple M1 Max, macOS 14.1.1, arm64 (host under foreign load; process CPU time / min-of-120)",
+  "date": "2026-12-30",
+  "stat": "best of 9, process CPU time (Release + LTO)",
   "results": [
     {
       "tech": "xslt",
@@ -20,12 +20,12 @@
       "operation_label": "Template dispatch — diffuse 2000-book sheet",
       "competitor": "libxslt",
       "competitor_version": "1.1.43 (in-process via lxml 6.0.2)",
-      "leptris_value": 1.66,
-      "competitor_value": 3.26,
+      "leptris_value": 1.36,
+      "competitor_value": 2.77,
       "unit": "ms",
-      "ratio": 1.96,
+      "ratio": 2.04,
       "status": "win",
-      "note": "was a published 0.77x loss; flipped to a 2.0x win"
+      "note": "was 1.96x at 1.10.0; CPU-time refresh"
     },
     {
       "tech": "xslt",
@@ -33,12 +33,11 @@
       "operation_label": "Template dispatch — heavy 120-template sheet",
       "competitor": "libxslt",
       "competitor_version": "1.1.43 (in-process via lxml 6.0.2)",
-      "leptris_value": 1.81,
-      "competitor_value": 3.59,
+      "leptris_value": 1.57,
+      "competitor_value": 3.28,
       "unit": "ms",
-      "ratio": 1.98,
-      "status": "win",
-      "note": "was a published 0.90x loss; flipped to a 2.0x win"
+      "ratio": 2.09,
+      "status": "win"
     },
     {
       "tech": "xslt",
@@ -46,10 +45,10 @@
       "operation_label": "Predicate dispatch — 120 pred templates / 2400 items",
       "competitor": "libxslt",
       "competitor_version": "1.1.43 (in-process via lxml 6.0.2)",
-      "leptris_value": 1.54,
-      "competitor_value": 42.04,
+      "leptris_value": 1.366,
+      "competitor_value": 35.218,
       "unit": "ms",
-      "ratio": 27.3,
+      "ratio": 25.78,
       "status": "win"
     },
     {
@@ -58,12 +57,11 @@
       "operation_label": "xsl:value-of hot loop — 50k top-level texts",
       "competitor": "libxslt",
       "competitor_version": "1.1.43 (in-process via lxml 6.0.2)",
-      "leptris_value": 1.72,
-      "competitor_value": 10.68,
+      "leptris_value": 1.196,
+      "competitor_value": 8.913,
       "unit": "ms",
-      "ratio": 6.21,
-      "status": "win",
-      "note": "was published parity (1.05x); now a 6.2x win"
+      "ratio": 7.45,
+      "status": "win"
     },
     {
       "tech": "xslt",
@@ -71,12 +69,12 @@
       "operation_label": "Transform — //book[@price>100] value-of fan (499 books)",
       "competitor": "libxslt",
       "competitor_version": "1.1.43 (in-process via lxml 6.0.2)",
-      "leptris_value": 0.178,
-      "competitor_value": 0.217,
+      "leptris_value": 0.0283,
+      "competitor_value": 0.2144,
       "unit": "ms",
-      "ratio": 1.22,
+      "ratio": 7.58,
       "status": "win",
-      "note": "was a published 0.72x loss; flipped to a 1.22x win (process CPU time both sides)"
+      "note": "was 1.22x at 1.10.0; #2486/#2496 levers"
     },
     {
       "tech": "xslt",
@@ -84,10 +82,10 @@
       "operation_label": "Subtree copy — 100-book catalog",
       "competitor": "libxslt",
       "competitor_version": "1.1.43 (in-process via lxml 6.0.2)",
-      "leptris_value": 0.026,
-      "competitor_value": 0.1,
+      "leptris_value": 0.031,
+      "competitor_value": 0.096,
       "unit": "ms/copy",
-      "ratio": 3.85,
+      "ratio": 3.1,
       "status": "win"
     }
   ]

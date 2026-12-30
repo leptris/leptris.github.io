@@ -12,7 +12,7 @@ const campaign = (id: string): Campaign => {
   return found;
 };
 
-const xsltC = campaign('xslt-c-2026-12-14');
+const xsltC = campaign('xslt-c-2026-12-30');
 const deficits = frontierFor({ only: ['xslt'] });
 ---
 
@@ -63,17 +63,15 @@ const deficits = frontierFor({ only: ['xslt'] });
       />
       <Provenance campaign={xsltC} />
 
-      <h3>Interpretation of the dispatch results</h3>
+      <h3>Interpretation of the results</h3>
       <p>
-        The two dispatch fixtures remain behind libxslt, and a published
-        ceiling analysis in the repository&rsquo;s performance records
-        quantifies why: the remaining coherent levers together account
-        for roughly a quarter of the gap, which places parity, not a
-        two-fold margin, as the reachable target on these shapes.
-        Whether to pursue the streaming remainder or to accept the
-        fixture verdict is recorded as an open decision in the
-        performance board. The predicate-dispatch and subtree-copying
-        fixtures are ahead, and the value-of fixture is at parity.
+        All six scorecard fixtures are ahead of libxslt at the 2026-12-30
+        refresh: the two dispatch fixtures read 2.04× (1.36 vs 2.77 ms)
+        and 2.09× (1.57 vs 3.28 ms), flipping from the earlier behind
+        verdicts; predicate dispatch is 25.78×, the value-of hot loop
+        7.45×, the predicate-fan transform 7.58×, and subtree copying
+        3.10×. Every row is best-of-9 process CPU time against
+        in-process libxslt 1.1.43 (lxml 6.0.2).
       </p>
 
       <p class="docs-canonical">
