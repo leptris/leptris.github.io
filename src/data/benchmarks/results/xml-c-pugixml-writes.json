@@ -1,18 +1,18 @@
 {
   "schema_version": 1,
-  "id": "xml-c-pugixml-writes-2026-11",
+  "id": "xml-c-pugixml-writes-2026-12-30",
   "language": "c",
   "subject": {
     "name": "libleptris",
-    "version": "1.9.418.0"
+    "version": "1.10.28"
   },
   "harness": {
-    "label": "bench_append_attr_pugixml — CI Benchmark workflow (quiet GH runners, Release + LTO, min of 5); attrparse row = parse + free per doc, 4 elems x 16 attrs",
-    "url": "https://github.com/leptris/leptris/tree/main/benchmarks/modification"
+    "label": "bench_matrix — mutation rows, min of 3 runs × 120 iterations (Release + LTO)",
+    "url": "https://github.com/leptris/leptris/tree/main/benchmarks/matrix"
   },
-  "machine": "Apple M1 Max (arm64) — local, quiet windows",
-  "date": "2026-11-12",
-  "stat": "min of 5 (Release + LTO)",
+  "machine": "Apple M1 Max, macOS 14.1.1, arm64 (host under foreign load; process CPU time / min-of-120)",
+  "date": "2026-12-30",
+  "stat": "min of 3 runs × 120 iterations, min µs (Release + LTO)",
   "results": [
     {
       "tech": "xml",
@@ -20,76 +20,25 @@
       "operation_label": "DOM append — 10000 children (one parent)",
       "competitor": "pugixml",
       "competitor_version": "1.16",
-      "leptris_value": 22.7,
-      "competitor_value": 36.0,
-      "unit": "ns/child",
-      "ratio": 1.59,
+      "leptris_value": 99.1,
+      "competitor_value": 117.4,
+      "unit": "µs",
+      "ratio": 1.18,
       "status": "win",
-      "note": "fresh bench_append_attr_pugixml post-v1.9.414; the doc-level index cost noted in earlier revisions is gone"
+      "note": "bench_matrix mutation_append_10k; libxml2 536.6 µs — 5.41x ahead"
     },
     {
       "tech": "xml",
-      "operation": "dom-mutcycle",
-      "operation_label": "DOM mutation cycle",
+      "operation": "dom-set-attr-2k",
+      "operation_label": "Set 2000 attributes (duplicate-rejecting)",
       "competitor": "pugixml",
       "competitor_version": "1.16",
-      "leptris_value": 24.8,
-      "competitor_value": 23.7,
-      "unit": "ns/child",
-      "ratio": 0.96,
-      "status": "parity"
-    },
-    {
-      "tech": "xml",
-      "operation": "attrparse-parse-64-attr-macos",
-      "operation_label": "Attr-dense parse (64 attrs) — macos-latest (clang, arm64), CI-gated",
-      "competitor": "pugixml",
-      "competitor_version": "1.16",
-      "leptris_value": 1996.0,
-      "competitor_value": 2189.5,
-      "unit": "ns/doc",
-      "ratio": 1.1,
+      "leptris_value": 17.0,
+      "competitor_value": 36.5,
+      "unit": "µs",
+      "ratio": 2.15,
       "status": "win",
-      "note": "post-fast-out (PR #2009); single-run - the macos lane needs repeated-run medians (see the shape-row noise note)"
-    },
-    {
-      "tech": "xml",
-      "operation": "attrparse-parse-64-attr-ubuntu-arm",
-      "operation_label": "Attr-dense parse (64 attrs) — ubuntu-24.04-arm (gcc-13 + glibc), CI-gated",
-      "competitor": "pugixml",
-      "competitor_version": "1.16",
-      "leptris_value": 2202.8,
-      "competitor_value": 1849.0,
-      "unit": "ns/doc",
-      "ratio": 0.84,
-      "status": "loss",
-      "note": "gcc-13 + glibc, arm64; the fused scanner loop is the remaining named lever (TODO.max-perf/15 Track D addendum 6)"
-    },
-    {
-      "tech": "xml",
-      "operation": "attrparse-parse-64-attr-ubuntu-x64",
-      "operation_label": "Attr-dense parse (64 attrs) — ubuntu-latest x86-64 (gcc-13), CI-gated",
-      "competitor": "pugixml",
-      "competitor_version": "1.16",
-      "leptris_value": 1215.2,
-      "competitor_value": 1262.6,
-      "unit": "ns/doc",
-      "ratio": 1.04,
-      "status": "win",
-      "note": "post-fast-out (PR #2009): text rows in bench_parse_ab moved to 1.16-1.46x and attr 13MB to parity (0.99x) in the same run; the arc started 3.4-3.5x behind"
-    },
-    {
-      "tech": "xml",
-      "operation": "attrparse-shape-rows-bench-parse-ab",
-      "operation_label": "Shape-fair parse rows (bench_parse_ab, 1.5/5/13MB attr+text) - ubuntu-x86, post-cuts (text 1.5MB representative)",
-      "competitor": "pugixml",
-      "competitor_version": "1.16",
-      "leptris_value": 1272.7,
-      "competitor_value": 1850.8,
-      "unit": "MB/s",
-      "ratio": 0.69,
-      "status": "loss",
-      "note": "the whole shape family moved with the two cuts: attr 1.5/5/13MB = 0.75x/0.93x/1.03x (ahead/parity), text 1.38-1.69x (was 3.4-3.5x); macos 13MB collapse resolved 5.1-5.8x -> 2.18x/1.87x (PRs #2003/#2005)"
+      "note": "bench_matrix mutation_set_attr_2k; libxml2 8839.7 µs — 520x ahead"
     }
   ]
 }
