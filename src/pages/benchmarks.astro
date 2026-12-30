@@ -6,12 +6,12 @@ const formats = [
   {
     href: '/benchmarks/xml/',
     label: 'XML parsing and DOM',
-    lede: 'libleptris against libxml2 and pugixml in C, the leptris gem against Nokogiri and Ox in Ruby, and the leptris package against lxml, ElementTree and minidom in Python.',
+    lede: 'libleptris against libxml2 and pugixml in C, the leptris gem against Nokogiri and Ox in Ruby, the leptris package against lxml, ElementTree and minidom in Python, and the leptris npm package against fast-xml-parser and libxmljs in JavaScript.',
   },
   {
     href: '/benchmarks/xpath/',
     label: 'XPath 1.0',
-    lede: 'Query evaluation against libxml2 in C and through the Ruby and Python bindings, across simple paths, predicates, aggregates, unions and variable-bound expressions.',
+    lede: 'Query evaluation against libxml2 in C and through the Ruby, Python and JavaScript bindings, across simple paths, predicates, aggregates, unions and variable-bound expressions.',
   },
   {
     href: '/benchmarks/xslt/',
@@ -38,7 +38,7 @@ const formats = [
 
 <BaseLayout
   title="Benchmarks — leptris"
-  description="Benchmark results for the leptris ecosystem, organized by technology: XML parsing, XPath, XSLT and HTML for libleptris and its Ruby and Python bindings, and YAML for yeptris. Every number traces to a published harness."
+  description="Benchmark results for the leptris ecosystem, organized by technology: XML parsing, XPath, XSLT and HTML for libleptris and its Ruby, Python and JavaScript bindings, and YAML for yeptris. Every number traces to a published harness."
 >
   <section class="page-head">
     <div class="wrap">
@@ -48,7 +48,7 @@ const formats = [
         The leptris ecosystem ships three engines — libleptris for XML,
         XPath, XSLT and HTML, yeptris for YAML, and teptris for TOML —
         with bindings for
-        Ruby and Python. Results are organized by technology, and within
+        Ruby, Python and JavaScript. Results are organized by technology, and within
         each technology page by language, so you can read only the race
         that concerns your stack. Every number is generated from versioned
         result files that record the exact versions measured, the machine,
@@ -78,8 +78,11 @@ const formats = [
         section per language:
         <a href="/benchmarks/xml/#ruby">XML in Ruby</a>,
         <a href="/benchmarks/xml/#python">XML in Python</a>,
+        <a href="/benchmarks/xml/#javascript">XML in JavaScript</a>,
         <a href="/benchmarks/xml/#c">XML in C</a>,
         <a href="/benchmarks/xpath/#ruby">XPath in Ruby</a>,
+        <a href="/benchmarks/xpath/#python">XPath in Python</a>,
+        <a href="/benchmarks/xpath/#javascript">XPath in JavaScript</a>,
         <a href="/benchmarks/xslt/">XSLT in C</a>,
         <a href="/benchmarks/yaml/">YAML in C</a>.
       </p>
@@ -121,8 +124,9 @@ const formats = [
         All harnesses are committed to the product repositories:
         <a href={`${SITE.githubC}/tree/main/benchmarks`}>libleptris benchmarks</a>,
         <a href={`${SITE.githubYaml}/tree/main/benchmarks`}>yeptris benchmarks</a>,
-        <a href={`${SITE.githubRuby}/blob/main/benchmark/README.md`}>leptris gem benchmarks</a>, and
-        <a href={`${SITE.githubPy}/blob/main/benchmarks/matrix.py`}>leptris Python benchmarks</a>.
+        <a href={`${SITE.githubRuby}/blob/main/benchmark/README.md`}>leptris gem benchmarks</a>,
+        <a href={`${SITE.githubPy}/blob/main/benchmarks/matrix.py`}>leptris Python benchmarks</a>, and
+        <a href={`${SITE.githubTs}/blob/main/benchmark/benchmark.mjs`}>leptris JavaScript benchmarks</a>.
       </p>
     </div>
   </section>
@@ -183,6 +187,7 @@ const formats = [
     xml: '/benchmarks/xml/',
     ruby: '/benchmarks/xml/#ruby',
     python: '/benchmarks/xml/#python',
+    javascript: '/benchmarks/xml/#javascript',
     ledger: '/benchmarks/xml/#python',
     xslt: '/benchmarks/xslt/',
     html: '/benchmarks/html/',
