@@ -21,6 +21,7 @@ const xmlCLanes = campaign('xml-c-lanes-2026-12-30');
 const xmlRuby = campaign('xml-ruby-2026-12-30');
 const xmlRubySerialbench = campaign('xml-ruby-serialbench-2026-09');
 const xmlPython = campaign('xml-python-2026-12-30');
+const xmlTs = campaign('xml-ts-2026-12-30');
 
 const xmlRows = (c: Campaign) =>
   c.results
@@ -94,11 +95,24 @@ const pyBlocks = [
     ],
   },
 ];
+
+const jsBlocks = [
+  {
+    title: 'Parsing a 12 KB document through JavaScript (WebAssembly)',
+    sub: 'Committed matrix harness, Node 22.24.0 on the CI x86_64 runner; mean per iteration after warm-up',
+    chip: '20.0× vs fast-xml-parser · 8.8× vs libxmljs',
+    rows: [
+      { who: 'leptris', ver: 'npm 0.1.137', val: '27.7 µs', w: 5 },
+      { who: 'fast-xml-parser', ver: '5.12.2', val: '554.4 µs', w: 100, them: true },
+      { who: 'libxmljs', ver: '1.0.11', val: '244.1 µs', w: 44, them: true },
+    ],
+  },
+];
 ---
 
 <BaseLayout
   title="XML benchmarks — leptris"
-  description="XML parsing, DOM operations, traversal and serialization: libleptris versus libxml2 and pugixml in C, the leptris gem versus Nokogiri and Ox in Ruby, and the leptris package versus lxml, ElementTree and minidom in Python."
+  description="XML parsing, DOM operations, traversal and serialization: libleptris versus libxml2 and pugixml in C, the leptris gem versus Nokogiri and Ox in Ruby, the leptris package versus lxml, ElementTree and minidom in Python, and the leptris npm package versus fast-xml-parser and libxmljs in JavaScript."
 >
   <section class="page-head">
     <div class="wrap">
@@ -304,6 +318,50 @@ const pyBlocks = [
         <code>LEPTRIS_LIB_PATH=…/libleptris.dylib python3 benchmarks/matrix.py</code>
         in the Python binding repository, which uses the same fixtures
         and operations as the Ruby matrix.
+      </p>
+    </div>
+  </section>
+
+  <!-- ————— JavaScript ————— -->
+  <section class="sec sec-tint-sky lang-sec" id="javascript">
+    <div class="wrap">
+      <p class="sec-label">JavaScript</p>
+      <h2 class="sec-title">The leptris package versus <em>fast-xml-parser and libxmljs</em></h2>
+      <p class="sec-lede">
+        The leptris npm package runs libleptris as WebAssembly in Node
+        and the browser. The matrix below races it against
+        fast-xml-parser, the widely installed pure-JavaScript parser,
+        and libxmljs, the Node binding over libxml2. All rows come from
+        the committed harness on identical fixtures on the CI runner,
+        and the wasm build is held to a raw byte budget in the same
+        workflow.
+      </p>
+
+      <div class="reveal">
+        <BenchBars client:visible blocks={jsBlocks} />
+      </div>
+
+      <h3>Operation matrix against fast-xml-parser and libxmljs</h3>
+      <ResultsTable
+        rows={xmlRows(xmlTs)}
+        competitorHead="fast-xml-parser 5.12.2 / libxmljs 1.0.11 (libxml2 2.9.12)"
+      />
+      <Provenance campaign={xmlTs} />
+      <p>
+        Parsing is ahead of both libraries on all four document shapes
+        (5.39×–19.99× vs fast-xml-parser and 1.30×–9.99× vs libxmljs),
+        and serialization and DOM traversal are ahead of libxmljs (1.26×
+        and 4.67×). Against fast-xml-parser, traversal is a measured
+        deficit at 0.24×: its parse produces plain JavaScript objects
+        whose walk reads object properties directly, while libleptris
+        maintains a DOM and the walk visits the wasm-side node tree
+        through the wrapper. The row stays visible in the table and in
+        the deficits section below.
+      </p>
+
+      <p class="docs-canonical">
+        To reproduce: run <code>node benchmark/benchmark.mjs</code> in the
+        <a href={SITE.githubTs}>leptris-ts</a> repository.
       </p>
     </div>
   </section>

@@ -3,6 +3,7 @@ import BaseLayout from '~/components/BaseLayout.astro';
 import Matrix from '~/components/bench/Matrix.astro';
 import Provenance from '~/components/bench/Provenance.astro';
 import ResultsTable from '~/components/bench/ResultsTable.astro';
+import { SITE } from '~/data/site';
 import { CAMPAIGNS, frontierFor, type Campaign } from '~/data/benchmarks';
 
 const campaign = (id: string): Campaign => {
@@ -14,6 +15,7 @@ const campaign = (id: string): Campaign => {
 const xmlCLanes = campaign('xml-c-lanes-2026-12-30');
 const xmlRuby = campaign('xml-ruby-2026-12-30');
 const xmlPython = campaign('xml-python-2026-12-30');
+const xmlTs = campaign('xml-ts-2026-12-30');
 
 const xpathRows = (c: Campaign) =>
   c.results
@@ -25,7 +27,7 @@ const deficits = frontierFor({ only: ['xpath'] });
 
 <BaseLayout
   title="XPath benchmarks — leptris"
-  description="XPath 1.0 evaluation: libleptris versus libxml2 in C, and through the Ruby and Python bindings against Nokogiri and lxml — simple paths, predicates, aggregates, unions and variable-bound expressions."
+  description="XPath 1.0 evaluation: libleptris versus libxml2 in C, and through the Ruby, Python and JavaScript bindings against Nokogiri, lxml and libxmljs — simple paths, predicates, aggregates, unions and variable-bound expressions."
 >
   <section class="page-head">
     <div class="wrap">
@@ -95,6 +97,34 @@ const deficits = frontierFor({ only: ['xpath'] });
       </p>
       <ResultsTable rows={xpathRows(xmlPython)} competitorHead="lxml 6.2.1" />
       <Provenance campaign={xmlPython} />
+    </div>
+  </section>
+
+  <section class="sec sec-tint-sky lang-sec" id="javascript">
+    <div class="wrap">
+      <p class="sec-label">JavaScript</p>
+      <h2 class="sec-title">The leptris package versus <em>libxmljs</em></h2>
+      <p class="sec-lede">
+        XPath through the WebAssembly binding, measured against libxmljs
+        (libxml2 underneath) on the same medium-size document. The
+        committed JavaScript matrix includes a scalar <code>count(//book)</code>
+        shape as well; libxmljs skips it because its <code>find()</code>
+        returns nodesets only, and fast-xml-parser has no XPath engine at
+        all, so only the four shared shapes are tabled. Through leptris,
+        <code>count(//book)</code> measures 1.36 µs (733k evaluations/s).
+      </p>
+      <ResultsTable rows={xpathRows(xmlTs)} competitorHead="libxmljs 1.0.11 (libxml2 2.9.12)" />
+      <Provenance campaign={xmlTs} />
+      <p>
+        The node-set query, attribute predicate and union are 16.37×,
+        24.32× and 34.25× ahead of libxmljs. The numeric-comparison
+        predicate <code>//book[price &gt; 50]</code> lands inside the
+        parity band at 1.09× (50.24 vs 54.89 µs).
+      </p>
+      <p class="docs-canonical">
+        To reproduce: run <code>node benchmark/benchmark.mjs</code> in the
+        <a href={SITE.githubTs}>leptris-ts</a> repository.
+      </p>
     </div>
   </section>
 

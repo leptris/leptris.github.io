@@ -52,6 +52,7 @@ import xmlPython from './results/xml-python.json';
 import xmlRuby from './results/xml-ruby.json';
 import xmlRubyFrontier from './results/xml-ruby-frontier.json';
 import xmlRubySerialbench from './results/xml-ruby-serialbench.json';
+import xmlTs from './results/xml-ts.json';
 import tomlC from './results/toml-c.json';
 import tomlCEmit from './results/toml-c-emit-2026-12-15.json';
 import tomlJs from './results/toml-js-2026-12-16.json';
@@ -86,6 +87,7 @@ const imported = [
   xmlRubyFrontier,
   xmlRubySerialbench,
   xmlPython,
+  xmlTs,
 ] as unknown as Campaign[];
 
 export const CAMPAIGNS: Campaign[] = imported;
