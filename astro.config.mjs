@@ -32,6 +32,14 @@ const trainRedirects = {
   '/blog/2026-12-26-leptris-1-10-16-xslt-document-face': `${DIGEST}#v1-10-16`,
   '/blog/2026-12-26-leptris-1-10-18-small-document-fixed-cost': `${DIGEST}#v1-10-18`,
   '/blog/2026-12-27-leptris-1-10-19-xslt-overtakes-libxslt': `${DIGEST}#v1-10-19`,
+  // The 1.2.0-1.9.17 week: engine/C/Ruby 1.2.0, Python 1.6.1 and Ruby 1.9.x
+  // folded into one digest (2026-08-27), per the same policy.
+  '/blog/2026-08-23-leptris-1-2-0-the-race-per-language':
+    '/blog/2026-08-27-leptris-1-2-0-to-1-9-17/#v1-2-0',
+  '/blog/2026-08-24-beating-lxml-at-everything':
+    '/blog/2026-08-27-leptris-1-2-0-to-1-9-17/#v1-6-1-python',
+  '/blog/2026-08-27-both-worlds-memoize':
+    '/blog/2026-08-27-leptris-1-2-0-to-1-9-17/#v1-9-17',
 };
 
 export default defineConfig({
