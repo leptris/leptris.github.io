@@ -20,7 +20,7 @@ const xmlCPugixmlWrites = campaign('xml-c-pugixml-writes-2026-12-30');
 const xmlCLanes = campaign('xml-c-lanes-2026-12-30');
 const xmlRuby = campaign('xml-ruby-2026-12-30');
 const xmlRubySerialbench = campaign('xml-ruby-serialbench-2026-09');
-const xmlPython = campaign('xml-python-2026-12-19');
+const xmlPython = campaign('xml-python-2026-12-30');
 
 const xmlRows = (c: Campaign) =>
   c.results
@@ -86,11 +86,11 @@ const pyBlocks = [
   {
     title: 'Parsing a 12 KB document through Python',
     sub: 'Mean per iteration after warm-up, with garbage collection quieted during the timed loop',
-    chip: '4.6× vs lxml',
+    chip: '8.1× vs lxml',
     rows: [
-      { who: 'leptris', ver: '1.9.121.0', val: '22.6 µs', w: 21.6 },
-      { who: 'lxml', ver: '6.0.2', val: '104.9 µs', w: 100, them: true },
-      { who: 'ElementTree', ver: 'stdlib', val: '158.3 µs', w: 100, them: true },
+      { who: 'leptris', ver: '1.10.28.0', val: '13.6 µs', w: 12.3 },
+      { who: 'lxml', ver: '6.2.1', val: '110.9 µs', w: 100, them: true },
+      { who: 'ElementTree', ver: 'stdlib', val: '167.9 µs', w: 100, them: true },
     ],
   },
 ];
@@ -293,11 +293,9 @@ const pyBlocks = [
       <ResultsTable rows={xmlRows(xmlPython)} competitorHead="lxml / stdlib" />
       <Provenance campaign={xmlPython} />
       <p>
-        The binding is ahead of lxml on every measured operation. The only
-        standard-library comparison it loses is traversal against
-        ElementTree, whose iterator is a bare generator over a compact
-        internal list. That deficit is listed in the measured-deficits
-        table below and is tracked in the binding repository.
+        The binding is ahead of lxml on every measured operation and ahead
+        of the standard library on every row it supports, including
+        traversal against ElementTree (1.21×).
       </p>
 
       <p class="docs-canonical">
