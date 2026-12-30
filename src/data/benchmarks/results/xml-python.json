@@ -10,7 +10,7 @@
     "label": "benchmarks/matrix.py — same fixtures as the Ruby matrix",
     "url": "https://github.com/leptris/leptris-py/blob/main/benchmarks/matrix.py"
   },
-  "machine": "GitHub Actions ubuntu-latest (x86_64), Python 3.15.3 (quiet runner, loadavg 2.04)",
+  "machine": "GitHub Actions ubuntu-latest (x86_64), Python 3.15.3 (quiet runner, loadavg 1.64)",
   "date": "2026-12-30",
   "stat": "mean per iteration",
   "results": [
@@ -21,9 +21,9 @@
       "competitor": "lxml",
       "competitor_version": "6.2.1",
       "leptris_value": 1.43,
-      "competitor_value": 6.45,
+      "competitor_value": 6.48,
       "unit": "µs",
-      "ratio": 4.51,
+      "ratio": 4.53,
       "status": "win"
     },
     {
@@ -33,9 +33,9 @@
       "competitor": "elementtree",
       "competitor_version": "stdlib 3.15.3",
       "leptris_value": 1.43,
-      "competitor_value": 9.61,
+      "competitor_value": 9.56,
       "unit": "µs",
-      "ratio": 6.72,
+      "ratio": 6.69,
       "status": "win"
     },
     {
@@ -45,9 +45,9 @@
       "competitor": "minidom",
       "competitor_version": "stdlib 3.15.3",
       "leptris_value": 1.43,
-      "competitor_value": 50.63,
+      "competitor_value": 50.73,
       "unit": "µs",
-      "ratio": 35.41,
+      "ratio": 35.48,
       "status": "win"
     },
     {
@@ -56,10 +56,10 @@
       "operation_label": "Parse medium (12 KB)",
       "competitor": "lxml",
       "competitor_version": "6.2.1",
-      "leptris_value": 13.63,
-      "competitor_value": 110.92,
+      "leptris_value": 13.75,
+      "competitor_value": 110.05,
       "unit": "µs",
-      "ratio": 8.14,
+      "ratio": 8.0,
       "status": "win"
     },
     {
@@ -68,10 +68,10 @@
       "operation_label": "Parse medium (12 KB)",
       "competitor": "elementtree",
       "competitor_version": "stdlib 3.15.3",
-      "leptris_value": 13.63,
-      "competitor_value": 167.94,
+      "leptris_value": 13.75,
+      "competitor_value": 166.85,
       "unit": "µs",
-      "ratio": 12.32,
+      "ratio": 12.13,
       "status": "win"
     },
     {
@@ -80,10 +80,10 @@
       "operation_label": "Parse medium (12 KB)",
       "competitor": "minidom",
       "competitor_version": "stdlib 3.15.3",
-      "leptris_value": 13.63,
-      "competitor_value": 1696.59,
+      "leptris_value": 13.75,
+      "competitor_value": 1700.13,
       "unit": "µs",
-      "ratio": 124.47,
+      "ratio": 123.65,
       "status": "win"
     },
     {
@@ -92,10 +92,10 @@
       "operation_label": "Parse HTML (200-div page)",
       "competitor": "lxml",
       "competitor_version": "6.2.1",
-      "leptris_value": 61.55,
-      "competitor_value": 183.93,
+      "leptris_value": 62.12,
+      "competitor_value": 183.81,
       "unit": "µs",
-      "ratio": 2.99,
+      "ratio": 2.96,
       "status": "win"
     },
     {
@@ -104,8 +104,8 @@
       "operation_label": "XPath count(//book)",
       "competitor": "lxml",
       "competitor_version": "6.2.1",
-      "leptris_value": 1.71,
-      "competitor_value": 6.9,
+      "leptris_value": 1.7,
+      "competitor_value": 6.87,
       "unit": "µs",
       "ratio": 4.04,
       "status": "win"
@@ -116,10 +116,10 @@
       "operation_label": "XPath //book (100 nodes)",
       "competitor": "lxml",
       "competitor_version": "6.2.1",
-      "leptris_value": 5.99,
-      "competitor_value": 12.62,
+      "leptris_value": 6.11,
+      "competitor_value": 12.63,
       "unit": "µs",
-      "ratio": 2.11,
+      "ratio": 2.07,
       "status": "win"
     },
     {
@@ -128,10 +128,10 @@
       "operation_label": "XPath //book (100 nodes)",
       "competitor": "elementtree",
       "competitor_version": "stdlib 3.15.3",
-      "leptris_value": 5.99,
-      "competitor_value": 7.52,
+      "leptris_value": 6.11,
+      "competitor_value": 7.49,
       "unit": "µs",
-      "ratio": 1.26,
+      "ratio": 1.23,
       "status": "win"
     },
     {
@@ -140,10 +140,10 @@
       "operation_label": "XPath //book[@id='50']",
       "competitor": "lxml",
       "competitor_version": "6.2.1",
-      "leptris_value": 1.95,
-      "competitor_value": 26.94,
+      "leptris_value": 1.96,
+      "competitor_value": 26.95,
       "unit": "µs",
-      "ratio": 13.82,
+      "ratio": 13.75,
       "status": "win"
     },
     {
@@ -152,10 +152,10 @@
       "operation_label": "XPath //book[@id='50']",
       "competitor": "elementtree",
       "competitor_version": "stdlib 3.15.3",
-      "leptris_value": 1.95,
+      "leptris_value": 1.96,
       "competitor_value": 9.95,
       "unit": "µs",
-      "ratio": 5.1,
+      "ratio": 5.08,
       "status": "win"
     },
     {
@@ -164,10 +164,10 @@
       "operation_label": "XPath //book[price > 50]",
       "competitor": "lxml",
       "competitor_version": "6.2.1",
-      "leptris_value": 9.15,
-      "competitor_value": 39.37,
+      "leptris_value": 9.32,
+      "competitor_value": 39.41,
       "unit": "µs",
-      "ratio": 4.3,
+      "ratio": 4.23,
       "status": "win"
     },
     {
@@ -176,10 +176,10 @@
       "operation_label": "XPath //author | //title",
       "competitor": "lxml",
       "competitor_version": "6.2.1",
-      "leptris_value": 10.79,
-      "competitor_value": 28.58,
+      "leptris_value": 10.86,
+      "competitor_value": 28.5,
       "unit": "µs",
-      "ratio": 2.65,
+      "ratio": 2.62,
       "status": "win"
     },
     {
@@ -188,10 +188,10 @@
       "operation_label": "XPath //book[@id=$id] (variable-bound)",
       "competitor": "lxml",
       "competitor_version": "6.2.1",
-      "leptris_value": 2.58,
-      "competitor_value": 28.23,
+      "leptris_value": 2.59,
+      "competitor_value": 28.16,
       "unit": "µs",
-      "ratio": 10.94,
+      "ratio": 10.87,
       "status": "win"
     },
     {
@@ -200,10 +200,10 @@
       "operation_label": "Traversal (401 elements)",
       "competitor": "lxml",
       "competitor_version": "6.2.1",
-      "leptris_value": 2.84,
-      "competitor_value": 23.24,
+      "leptris_value": 2.85,
+      "competitor_value": 23.23,
       "unit": "µs",
-      "ratio": 8.18,
+      "ratio": 8.15,
       "status": "win"
     },
     {
@@ -212,10 +212,10 @@
       "operation_label": "Traversal (401 elements)",
       "competitor": "elementtree",
       "competitor_version": "stdlib 3.15.3",
-      "leptris_value": 2.84,
-      "competitor_value": 3.44,
+      "leptris_value": 2.85,
+      "competitor_value": 3.49,
       "unit": "µs",
-      "ratio": 1.21,
+      "ratio": 1.22,
       "status": "win"
     },
     {
@@ -224,8 +224,8 @@
       "operation_label": "Traversal (401 elements)",
       "competitor": "minidom",
       "competitor_version": "stdlib 3.15.3",
-      "leptris_value": 2.84,
-      "competitor_value": 37.04,
+      "leptris_value": 2.85,
+      "competitor_value": 37.17,
       "unit": "µs",
       "ratio": 13.04,
       "status": "win"
@@ -236,10 +236,10 @@
       "operation_label": "Serialize",
       "competitor": "lxml",
       "competitor_version": "6.2.1",
-      "leptris_value": 7.72,
-      "competitor_value": 51.17,
+      "leptris_value": 7.69,
+      "competitor_value": 51.4,
       "unit": "µs",
-      "ratio": 6.63,
+      "ratio": 6.68,
       "status": "win"
     },
     {
@@ -248,10 +248,10 @@
       "operation_label": "Serialize",
       "competitor": "elementtree",
       "competitor_version": "stdlib 3.15.3",
-      "leptris_value": 7.72,
-      "competitor_value": 610.18,
+      "leptris_value": 7.69,
+      "competitor_value": 608.82,
       "unit": "µs",
-      "ratio": 79.04,
+      "ratio": 79.17,
       "status": "win"
     },
     {
@@ -260,10 +260,22 @@
       "operation_label": "Serialize",
       "competitor": "minidom",
       "competitor_version": "stdlib 3.15.3",
-      "leptris_value": 7.72,
-      "competitor_value": 415.84,
+      "leptris_value": 7.69,
+      "competitor_value": 420.12,
       "unit": "µs",
-      "ratio": 53.87,
+      "ratio": 54.63,
+      "status": "win"
+    },
+    {
+      "tech": "xml",
+      "operation": "c14n",
+      "operation_label": "Canonicalization (C14N 1.0)",
+      "competitor": "lxml",
+      "competitor_version": "6.2.1",
+      "leptris_value": 37.69,
+      "competitor_value": 76.39,
+      "unit": "µs",
+      "ratio": 2.03,
       "status": "win"
     }
   ]
