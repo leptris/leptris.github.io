@@ -214,6 +214,89 @@ const steps = [
     </div>
   </section>
 
+  <!-- ————— TOML and YAML sibling surfaces ————— -->
+  <section class="sec-alt" id="toml-yaml">
+    <div class="wrap">
+      <p class="sec-label reveal" data-num="04">Sibling surfaces</p>
+      <h2 class="sec-title reveal">TOML and YAML, <em>same discipline</em></h2>
+      <p class="sec-lede reveal" data-d="1">
+        <strong>teptris</strong> (TOML 1.0/1.1) and <strong>yeptris</strong>
+        (YAML 1.2, JSON, CBOR) are built to the same bar and measured on the
+        same pages: one C99 engine per format, native bindings in C, Ruby,
+        Python, Rust and JavaScript, and the same engine-owned faces on every
+        runtime.
+      </p>
+      <div class="card-grid" style="margin-top:2rem">
+        <a class="card" href="/docs/teptris-getting-started">
+          <span class="card-tag">TOML · tooling</span>
+          <h3>Format-preserving config edits <span class="arrow">→</span></h3>
+          <p>
+            Change one key or value in Cargo.toml, pyproject.toml or a CI
+            config: comments, spacing, key order and CRLF survive byte for
+            byte. CST mutations, the source map and path lookup are engine
+            faces, identical in every binding.
+          </p>
+        </a>
+        <a class="card" href="/docs/teptris-getting-started">
+          <span class="card-tag">TOML · editors &amp; LSPs</span>
+          <h3>Multi-error diagnostics, exact spans <span class="arrow">→</span></h3>
+          <p>
+            Every confirmed error is recorded with its line, column and byte
+            span; node statement spans and the statement source map map bytes
+            to statements and back — one grammar for dotted, quoted keys and
+            array indices on all five runtimes.
+          </p>
+        </a>
+        <a class="card" href="/docs/teptris-schema">
+          <span class="card-tag">TOML · schema</span>
+          <h3>JSON Schema 2020-12 validation <span class="arrow">→</span></h3>
+          <p>
+            Compile once, validate many: the official JSON Schema suite at
+            1789/1789 with zero divergences, 23 enforced formats,
+            ReDoS-immune patterns, and TOML/JSON policy controls — plus XSD,
+            RelaxNG, Schematron and DTD for XML.
+          </p>
+        </a>
+        <a class="card" href="/benchmarks/toml/">
+          <span class="card-tag">TOML · throughput</span>
+          <h3>Manifest loading at C speed <span class="arrow">→</span></h3>
+          <p>
+            Build tools and services read manifests in hot loops: batch and
+            lazy APIs, native-document roundtrip without host objects, and a
+            Ruby extension that parses large documents off the GVL and small
+            ones inline.
+          </p>
+        </a>
+        <a class="card" href="/docs/teptris-javascript">
+          <span class="card-tag">TOML · edge</span>
+          <h3>WebAssembly, one build everywhere <span class="arrow">→</span></h3>
+          <p>
+            One wasm build on npm behaves identically on every platform, with
+            an exact numeric model (BigInt integers, float-preserving dump)
+            and a library that never writes to stdout or stderr.
+          </p>
+        </a>
+        <a class="card" href="/compare">
+          <span class="card-tag">TOML · compare</span>
+          <h3>The field, per ecosystem <span class="arrow">→</span></h3>
+          <p>
+            toml-rs/toml_edit, smol-toml, tomlkit, tomllib, rtoml, tomlrb,
+            tomlib, toml++ — what teptris adds in each ecosystem, and what it
+            does not claim.
+          </p>
+        </a>
+      </div>
+      <table class="doc-table" style="margin-top:2.4rem">
+        <tr><th>language</th><th>TOML (teptris)</th><th>YAML · JSON (yeptris)</th><th>XML · HTML · XPath (leptris)</th></tr>
+        <tr><td>C / C++</td><td><a href="/docs/teptris-getting-started">libteptris</a></td><td><a href="/docs/yeptris-getting-started">libyeptris</a></td><td><a href="/docs/getting-started">libleptris</a></td></tr>
+        <tr><td>Ruby</td><td><a href="/docs/teptris-ruby">teptris gem</a></td><td><a href="/docs/yeptris-ruby">yeptris gem</a></td><td><a href="/docs/ruby">leptris gem</a></td></tr>
+        <tr><td>Python</td><td><a href="/docs/teptris-python">teptris wheel</a></td><td><a href="/docs/yeptris-python">yeptris wheel</a></td><td><a href="/docs/python">leptris wheel</a></td></tr>
+        <tr><td>Rust</td><td><a href="/docs/teptris-rust">teptris crate</a></td><td><a href="/docs/yeptris-rust">yeptris crate</a></td><td><a href="/docs/leptris-rust">leptris crate</a></td></tr>
+        <tr><td>JavaScript / TypeScript</td><td><a href="/docs/teptris-javascript">teptris (wasm)</a></td><td><a href="/docs/yeptris-javascript">yeptris (wasm)</a></td><td><a href="/docs/leptris-javascript">leptris (wasm)</a></td></tr>
+      </table>
+    </div>
+  </section>
+
   <!-- ————— cta ————— -->
   <section class="cta">
     <div class="cta-inner">

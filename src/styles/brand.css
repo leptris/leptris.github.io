@@ -256,6 +256,19 @@ code {
   gap: 1.5rem;
   align-items: center;
 }
+@media (max-width: 1280px) {
+  .masthead nav {
+    gap: 1.1rem;
+  }
+}
+@media (max-width: 1080px) {
+  .masthead nav {
+    gap: 0.8rem;
+  }
+  .masthead nav a {
+    letter-spacing: 0.06em;
+  }
+}
 .masthead nav a {
   font-family: var(--font-mono);
   font-size: 0.75rem;
