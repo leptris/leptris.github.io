@@ -214,10 +214,92 @@ const steps = [
     </div>
   </section>
 
-  <!-- ————— TOML and YAML sibling surfaces ————— -->
-  <section class="sec-alt" id="toml-yaml">
+  <!-- ————— used by ————— -->
+  <section class="sec-alt sec-tint-sage" id="used-by">
     <div class="wrap">
-      <p class="sec-label reveal" data-num="04">Sibling surfaces</p>
+      <p class="sec-label reveal" data-num="04">Used by</p>
+      <h2 class="sec-title reveal">Adopted where <em>the work runs</em></h2>
+      <p class="sec-lede reveal" data-d="1">
+        teptris is the TOML engine behind moxml&rsquo;s TOML 1.1 face in Ruby
+        (and behind <code>moxml::toml</code> in Rust), and the lutaml family
+        of gems sits on moxml. Every fact here is dated 2026-12-31 and comes
+        from the projects&rsquo; release notes or the RubyGems API.
+      </p>
+      <div class="card-grid" style="margin-top:2rem">
+        <a class="card" href="https://github.com/moxml/moxml-ruby/releases/tag/v0.6.91">
+          <span class="card-tag">moxml · Ruby</span>
+          <h3>Moxml::TOML over teptris <span class="arrow">→</span></h3>
+          <p>
+            moxml v0.6.91 (2026-12-30) added the YAML, JSON and TOML 1.1
+            format faces over yeptris and teptris (PR #944):
+            <code>Moxml::TOML</code>, <code>Moxml.parse_toml</code> and
+            <code>Moxml.serialize_toml</code>. v0.6.95 (2026-12-31) made
+            teptris an optional engine so JRuby installs do not pull the
+            native extension (PR #957); moxml 0.6.96 is current.
+          </p>
+        </a>
+        <a class="card" href="https://rubygems.org/gems/lutaml-model">
+          <span class="card-tag">lutaml · Ruby</span>
+          <h3>The lutaml family on moxml <span class="arrow">→</span></h3>
+          <p>
+            <code>lutaml</code> 0.12.74 and <code>lutaml-model</code> 0.8.219
+            declare <code>moxml</code> as a runtime dependency, as does
+            <code>lutaml-xsd</code> 1.2.156; <code>lutaml-uml</code>,
+            <code>lutaml-xmi</code> and <code>lutaml-hal</code> sit on
+            <code>lutaml</code>. Adding <code>teptris</code> to the bundle
+            turns on the TOML face.
+          </p>
+        </a>
+        <a class="card" href="https://crates.io/crates/moxml">
+          <span class="card-tag">moxml-rs · Rust</span>
+          <h3><code>moxml::toml</code> wraps teptris-rs <span class="arrow">→</span></h3>
+          <p>
+            moxml-rs 0.1.23 (2026-12-31) re-exports
+            <code>moxml::teptris</code> and wraps teptris-rs as
+            <code>moxml::toml</code> — the TOML face of its unified
+            five-format document model (XML, HTML, JSON, YAML, TOML) behind
+            the <code>teptris-engine</code> crate feature.
+          </p>
+        </a>
+      </div>
+      <table class="doc-table" style="margin-top:2.4rem">
+        <tr><th>gem</th><th>role</th><th>lifetime downloads</th></tr>
+        <tr>
+          <td><a href={SITE.rubygemsTeptris}>teptris</a></td>
+          <td>the TOML engine binding</td>
+          <td>287,215</td>
+        </tr>
+        <tr>
+          <td><a href="https://rubygems.org/gems/moxml">moxml</a></td>
+          <td>unified XML and format model; declares the teptris TOML face</td>
+          <td>787,026</td>
+        </tr>
+        <tr>
+          <td><a href="https://rubygems.org/gems/lutaml-model">lutaml-model</a></td>
+          <td>the lutaml family model gem (depends on moxml)</td>
+          <td>655,800</td>
+        </tr>
+        <tr>
+          <td><a href="https://rubygems.org/gems/lutaml">lutaml</a></td>
+          <td>the lutaml core gem (depends on moxml)</td>
+          <td>510,914</td>
+        </tr>
+      </table>
+      <p style="margin-top:1rem;font-size:0.82rem;color:var(--color-ink-muted)">
+        Lifetime downloads from the RubyGems API, 2026-12-31. The moxml and
+        lutaml figures are the reach of the gems that declare the face, not
+        TOML-only usage: teptris is an optional engine (moxml 0.6.95+) and is
+        installed only by bundles that add it. Migration quick-starts are on
+        <a href="/migrate">/migrate</a>; the per-parser TOML 1.1.0 picture is
+        on <a href="/toml-1.1">/toml-1.1</a>.
+      </p>
+    </div>
+  </section>
+
+  <!-- ————— TOML and YAML sibling surfaces ————— -->
+  <section class="sec" id="toml-yaml">
+    <div class="wrap">
+      <p class="sec-label reveal" data-num="05">Sibling surfaces</p>
       <h2 class="sec-title reveal">TOML and YAML, <em>same discipline</em></h2>
       <p class="sec-lede reveal" data-d="1">
         <strong>teptris</strong> (TOML 1.0/1.1) and <strong>yeptris</strong>
@@ -294,6 +376,10 @@ const steps = [
         <tr><td>Rust</td><td><a href="/docs/teptris-rust">teptris crate</a></td><td><a href="/docs/yeptris-rust">yeptris crate</a></td><td><a href="/docs/leptris-rust">leptris crate</a></td></tr>
         <tr><td>JavaScript / TypeScript</td><td><a href="/docs/teptris-javascript">teptris (wasm)</a></td><td><a href="/docs/yeptris-javascript">yeptris (wasm)</a></td><td><a href="/docs/leptris-javascript">leptris (wasm)</a></td></tr>
       </table>
+      <p style="margin-top:1.8rem">
+        <a href="/migrate">Migration quick-starts — from smol-toml, tomllib/tomli/tomlkit, toml/toml_edit, tomlrb/tomlib&nbsp;→</a>
+        · <a href="/toml-1.1">TOML 1.1.0 status matrix&nbsp;→</a>
+      </p>
     </div>
   </section>
 

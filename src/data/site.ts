@@ -168,6 +168,16 @@ export const DOCS_NAV: DocsEntry[] = [
     label: 'Teptris — schema validation',
     blurb: 'JSON Schema 2020-12 for TOML documents — compile once, validate many, from every surface; 1789/1789 on the official suite.',
   },
+  {
+    href: '/migrate',
+    label: 'Teptris — migrate from incumbents',
+    blurb: 'Quick-starts from smol-toml, tomllib/tomli/tomlkit, toml/toml_edit and tomlrb/tomlib — install, API maps, differences, and what teptris adds.',
+  },
+  {
+    href: '/toml-1.1',
+    label: 'TOML 1.1.0 — status matrix',
+    blurb: 'Which parsers and versions implement TOML 1.1.0 — multi-line inline tables, trailing commas, \\e, \\xHH, optional seconds — dated 2026-12-31.',
+  },
 
   {
     href: '/docs/yeptris-getting-started',
