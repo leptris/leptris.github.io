@@ -28,16 +28,16 @@ export const SITE = {
 } as const;
 
 export const VERSIONS = {
-  lib: '1.10.31',
-  libDate: '2026-12-30',
-  gem: '1.10.31.0',
-  gemDate: '2026-12-30',
-  py: '1.10.31.0',
-  pyDate: '2026-12-30',
-  rs: '1.10.34',
-  rsDate: '2026-12-30',
-  js: '0.1.138',
-  jsDate: '2026-12-30',
+  lib: '1.10.32',
+  libDate: '2026-12-31',
+  gem: '1.10.32.0',
+  gemDate: '2026-12-31',
+  py: '1.10.32.0',
+  pyDate: '2026-12-31',
+  rs: '1.10.36',
+  rsDate: '2026-12-31',
+  js: '0.1.139',
+  jsDate: '2026-12-31',
   toml: '0.3.42',
   tomlDate: '2026-12-30',
   tomlRuby: '0.3.42.0',
@@ -67,6 +67,7 @@ export interface NavEntry {
 
 export const NAV: NavEntry[] = [
   { href: '/', label: 'Home' },
+  { href: '/use-cases', label: 'Use cases' },
   { href: '/teptris', label: 'Teptris' },
   { href: '/yeptris', label: 'Yeptris' },
   { href: '/docs', label: 'Docs' },
