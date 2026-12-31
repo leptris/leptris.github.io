@@ -72,4 +72,32 @@ import { DOCS_NAV, SITE, VERSIONS } from '~/data/site';
       </div>
     </div>
   </section>
+
+  <section class="sec-alt sec-tint-sage" style="padding:2.5rem 0">
+    <div class="wrap">
+      <p class="sec-label">Trust &amp; compliance</p>
+      <div class="card-grid">
+        <a class="card" href={SITE.securityPolicy}>
+          <span class="card-tag">policy</span>
+          <h3>Security policy <span class="arrow">→</span></h3>
+          <p>Private vulnerability reporting, CRA-aligned response targets (24 h / 72 h / 1 month), coordinated disclosure.</p>
+        </a>
+        <a class="card" href={SITE.supportPolicy}>
+          <span class="card-tag">lifecycle</span>
+          <h3>Support policy <span class="arrow">→</span></h3>
+          <p>Five-year support window per release line, patch-only cadence, end-of-life dates.</p>
+        </a>
+        <a class="card" href={SITE.reproducibleBuilds}>
+          <span class="card-tag">evidence</span>
+          <h3>Reproducible builds, SBOM &amp; provenance <span class="arrow">→</span></h3>
+          <p>CycloneDX SBOM per release, build manifests, GitHub artifact attestations and the build-twice CI gate.</p>
+        </a>
+        <a class="card" href={SITE.memorySafety}>
+          <span class="card-tag">safety</span>
+          <h3>Memory safety <span class="arrow">→</span></h3>
+          <p>The bounded C99 core, the ASan/TSan/fuzz lanes and the response plan for memory-safety findings.</p>
+        </a>
+      </div>
+    </div>
+  </section>
 </BaseLayout>
