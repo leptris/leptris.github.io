@@ -1,0 +1,319 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import Callout from '~/components/Callout.astro';
+import { SITE, VERSIONS } from '~/data/site';
+---
+
+<BaseLayout
+  title="TOML 1.1.0 — status matrix"
+  description="TOML 1.1.0 was published 2025-12-18. Which parsers and versions implement it — multi-line inline tables and trailing commas, the \\e and \\xHH escapes, optional seconds — teptris today against toml-rs, smol-toml, toml++, tomllib, tomlkit, tomlrb and the rest. Facts dated 2026-12-31."
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="sec-label">TOML 1.1.0</p>
+      <h1 class="sec-title">Who reads <em>TOML 1.1.0</em></h1>
+      <p class="sec-lede">
+        TOML v1.1.0 was published on 2025-12-18. It legalizes newlines and
+        trailing commas in inline tables, adds the <code>\e</code> and
+        <code>\xHH</code> string escapes, and makes seconds optional in
+        times. This page records, as of 2026-12-31, which parsers and
+        versions implement it — and which can still be told to accept only
+        TOML 1.0.
+      </p>
+    </div>
+  </section>
+
+  <div class="prose">
+    <h2 id="adds">What 1.1.0 adds</h2>
+    <ul>
+      <li>
+        <strong>Multi-line inline tables.</strong> An inline table may span
+        lines: newlines, comments and a trailing comma are allowed between
+        its entries.
+      </li>
+      <li>
+        <strong><code>\e</code> escape.</strong> Shorthand for the escape
+        character, <code>U+001B</code>.
+      </li>
+      <li>
+        <strong><code>\xHH</code> escape.</strong> A two-hex-digit escape
+        for code points up to <code>U+00FF</code>.
+      </li>
+      <li>
+        <strong>Optional seconds.</strong> A time may omit its seconds:
+        <code>07:32</code> means <code>07:32:00</code>.
+      </li>
+    </ul>
+    <p>
+      Every valid TOML 1.0 document remains valid under 1.1.0.
+      <code>toml-test</code> v2.0.0 (2025-12-18) made the 1.1 view the
+      default; v2.2.0 (2026-04-30) is the current test-vector release. The
+      spec is at <a href="https://toml.io/en/v1.1.0">toml.io/en/v1.1.0</a>.
+    </p>
+    <Callout kind="note">
+      <p>
+        <strong>How to read this page.</strong> Versions and dates were
+        checked on 2026-12-31 against each project&rsquo;s README, changelog
+        or issue tracker and against registry metadata. &ldquo;Yes&rdquo; means
+        the project states TOML 1.1.0 support (and, where a suite is named,
+        passes its 1.1 view); &ldquo;opt-in&rdquo; means 1.1.0 is selectable
+        but not the default; &ldquo;No&rdquo; means the release predates the
+        spec or states a 1.0/0.5 grammar. Dates in parentheses are release
+        dates. Where no 1.0-only mode exists the column reads &ldquo;—&rdquo;.
+      </p>
+    </Callout>
+
+    <h2 id="matrix">The matrix</h2>
+
+    <h3 id="c">C / C++</h3>
+    <table class="doc-table">
+      <tr><th>parser</th><th>latest (2026-12-31)</th><th>TOML 1.1.0</th><th>1.0-only mode</th><th>evidence</th></tr>
+      <tr>
+        <td><strong>teptris</strong> (libteptris)</td>
+        <td>v{VERSIONS.toml} ({VERSIONS.tomlDate})</td>
+        <td>Yes — default</td>
+        <td><code>TEPTRIS_OPT_STRICT_TOML_1_0</code>; CLI <code>--strict-toml-1-0</code></td>
+        <td>720/720 on the toml-test 1.1 view (pin 96fd088); 1.0 view 708/9; strict 1.0 mode 717/0. <a href="/teptris">teptris</a></td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/marzer/tomlplusplus">toml++</a></td>
+        <td>v3.5.3 (2026-12-29); 1.1.0 since v3.5.0 (2026-11-22)</td>
+        <td>Yes — default</td>
+        <td><code>TOML_LANG_MINOR 0</code></td>
+        <td>README: supports TOML v1.1.0 and passes all v1.1.0 tests in toml-test; changelog: v3.5.0 &ldquo;Support for TOML v1.1.0&rdquo;.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/cktan/tomlc17">tomlc17</a></td>
+        <td>R261116 (2026-11-16)</td>
+        <td>Yes</td>
+        <td>—</td>
+        <td>README: strictly compliant TOML v1.1 parser; v1.1 toml-test run passing since 2025-12-25.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/ToruNiina/toml11">toml11</a></td>
+        <td>v4.4.0 (2025-02-15)</td>
+        <td>Opt-in</td>
+        <td><code>toml::spec::v(1,0,0)</code> (default)</td>
+        <td>README: complies with TOML 1.0.0; 1.1.0 features selectable via <code>toml::spec::v(1,1,0)</code>. v4.4.0 predates the 1.1.0 publication, so it tracks the 1.1 draft.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/cktan/tomlc99">tomlc99</a></td>
+        <td>obsolete (successor: tomlc17)</td>
+        <td>No</td>
+        <td>—</td>
+        <td>README: TOML v1.0 compliant; README now points to tomlc17 as the successor.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/skystrife/cpptoml">cpptoml</a></td>
+        <td>—</td>
+        <td>No</td>
+        <td>—</td>
+        <td>README: targets TOML v0.5.0.</td>
+      </tr>
+    </table>
+
+    <h3 id="rust">Rust</h3>
+    <table class="doc-table">
+      <tr><th>parser</th><th>latest (2026-12-31)</th><th>TOML 1.1.0</th><th>1.0-only mode</th><th>evidence</th></tr>
+      <tr>
+        <td><strong>teptris</strong> crate</td>
+        <td>v{VERSIONS.tomlRs} ({VERSIONS.tomlRsDate})</td>
+        <td>Yes — default</td>
+        <td><code>LoadOptions::strict_toml_1_0(true)</code></td>
+        <td><a href="/docs/teptris-rust">Teptris — Rust</a></td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/toml-rs/toml">toml</a></td>
+        <td>1.2.3+spec-1.1.0 (2026-11-25); 1.1.0 parse since 0.9.10+spec-1.1.0 (2025-12-18)</td>
+        <td>Yes</td>
+        <td>—</td>
+        <td>Changelog 0.9.10: &ldquo;TOML 1.1 parse support&rdquo; (multi-line inline tables, trailing commas, <code>\e</code>, <code>\xHH</code>, optional seconds). The <code>+spec-1.1.0</code> build metadata names the implemented spec.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/toml-rs/toml">toml_edit</a></td>
+        <td>0.25.22+spec-1.1.0 (2026-12-17); 1.1.0 parse since 0.24.0+spec-1.1.0 (2025-12-18)</td>
+        <td>Yes</td>
+        <td>—</td>
+        <td>Changelog 0.24.0: &ldquo;TOML 1.1 parse support&rdquo;, same five features.</td>
+      </tr>
+    </table>
+
+    <h3 id="python">Python</h3>
+    <table class="doc-table">
+      <tr><th>parser</th><th>latest (2026-12-31)</th><th>TOML 1.1.0</th><th>1.0-only mode</th><th>evidence</th></tr>
+      <tr>
+        <td><strong>teptris</strong> package</td>
+        <td>v{VERSIONS.tomlPy} ({VERSIONS.tomlPyDate})</td>
+        <td>Yes — default</td>
+        <td><code>loads(s, strict_toml_1_0=True)</code></td>
+        <td><a href="/docs/teptris-python">Teptris — Python</a></td>
+      </tr>
+      <tr>
+        <td><code>tomllib</code> (stdlib)</td>
+        <td>Python 3.15.0 (2026-10-09); 3.15.3 (2026-12-08)</td>
+        <td>Yes — Python 3.15+</td>
+        <td>—</td>
+        <td>Docs: &ldquo;Added TOML 1.1.0 support&rdquo; in 3.15; Python 3.11–3.14 parse TOML 1.0.0.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/hukkin/tomli">tomli</a></td>
+        <td>2.5.0 (2026-10-07); 1.1.0 since 2.4.0 (2026-01-11)</td>
+        <td>Yes</td>
+        <td>—</td>
+        <td>Changelog 2.4.0: &ldquo;TOML v1.1.0 compatibility&rdquo;; README: the 1.1-compatible backport for Pythons older than 3.15.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/python-poetry/tomlkit">tomlkit</a></td>
+        <td>0.15.3 (2026-11-24); 1.1.0 since 0.15.0 (2026-05-10)</td>
+        <td>Yes</td>
+        <td>—</td>
+        <td>Changelog 0.15.0: &ldquo;Update parser to support TOML spec v1.1.0&rdquo;; package description: &ldquo;a 1.1.0-compliant TOML library&rdquo;.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/samuelcolvin/rtoml">rtoml</a></td>
+        <td>0.14.0 (2026-10-12)</td>
+        <td>Yes</td>
+        <td>—</td>
+        <td>0.14.0 upgraded its <code>toml</code> crate to 1.1.8 (TOML 1.1); README: passes the standard toml-test suite for TOML 1.1.</td>
+      </tr>
+      <tr>
+        <td><a href="https://pypi.org/project/toml/">toml</a> (legacy)</td>
+        <td>0.10.2 (2020-11-01)</td>
+        <td>No</td>
+        <td>—</td>
+        <td>Last release predates TOML 1.0.0 (2021-01-12); superseded by the stdlib tomllib.</td>
+      </tr>
+    </table>
+
+    <h3 id="ruby">Ruby</h3>
+    <table class="doc-table">
+      <tr><th>parser</th><th>latest (2026-12-31)</th><th>TOML 1.1.0</th><th>1.0-only mode</th><th>evidence</th></tr>
+      <tr>
+        <td><strong>teptris</strong> gem</td>
+        <td>v{VERSIONS.tomlRuby} ({VERSIONS.tomlRubyDate})</td>
+        <td>Yes — default</td>
+        <td><code>load(s, strict: :toml_1_0)</code></td>
+        <td><a href="/docs/teptris-ruby">Teptris — Ruby</a></td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/fbernier/tomlrb">tomlrb</a></td>
+        <td>3.0.0 (2026-10-15)</td>
+        <td>Yes — default</td>
+        <td><code>version: "1.0"</code></td>
+        <td>README: parses TOML 1.1 and 1.0; passes every toml-test case for both.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/emancu/toml-rb">toml-rb</a></td>
+        <td>6.1.0 (2026-12-06)</td>
+        <td>Yes</td>
+        <td>— (no spec-version switch)</td>
+        <td>README: implements TOML 1.1.0 and passes all toml-test v2.2.0 decoder tests for that version; the 1.0 skip-list has 9 tests, failed because 1.1 syntax is accepted.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/kgiszczak/tomlib">tomlib</a></td>
+        <td>0.7.3 (2024-11-29)</td>
+        <td>No</td>
+        <td>—</td>
+        <td>README: TOML v1.0 compliant (a tomlc99 binding); release predates TOML 1.1.0.</td>
+      </tr>
+    </table>
+
+    <h3 id="javascript">JavaScript / TypeScript</h3>
+    <table class="doc-table">
+      <tr><th>parser</th><th>latest (2026-12-31)</th><th>TOML 1.1.0</th><th>1.0-only mode</th><th>evidence</th></tr>
+      <tr>
+        <td><strong>teptris</strong> npm package</td>
+        <td>v{VERSIONS.tomlJs} ({VERSIONS.tomlJsDate})</td>
+        <td>Yes — default</td>
+        <td><code>&#123; strictToml10: true &#125;</code></td>
+        <td><a href="/docs/teptris-javascript">Teptris — JavaScript/TypeScript</a></td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/squirrelchat/smol-toml">smol-toml</a></td>
+        <td>1.9.1 (2026-10-09); 1.1.0 since 1.6.0 (2025-12-22)</td>
+        <td>Yes — default</td>
+        <td>—</td>
+        <td>Release 1.6.0: &ldquo;now supports the newly released TOML 1.1.0 specification&rdquo; (multi-line inline tables, optional seconds, <code>\xHH</code>, <code>\e</code>); README: fully spec-compliant with TOML v1.1.0.</td>
+      </tr>
+      <tr>
+        <td><a href="https://github.com/BinaryMuse/toml-node">toml</a> (toml-node)</td>
+        <td>5.0.1 (2026-10-12); spec v1.1.0 since 4.1.0 (2026-03-31)</td>
+        <td>Yes</td>
+        <td>—</td>
+        <td>Changelog 4.1.0: &ldquo;Add spec v1.1.0 support&rdquo;; README: TOML v1.1.0, scoring 702/708 (99.2%) on toml-test (self-reported).</td>
+      </tr>
+      <tr>
+        <td><a href="https://www.npmjs.com/package/@ltd/j-toml">@ltd/j-toml</a></td>
+        <td>1.38.0 (2023-01-16)</td>
+        <td>No</td>
+        <td><code>specificationVersion: "1.0"</code> (max)</td>
+        <td>README: <code>specificationVersion</code> accepts 1.0 and older; release predates TOML 1.1.0.</td>
+      </tr>
+      <tr>
+        <td><a href="https://www.npmjs.com/package/@iarna/toml">@iarna/toml</a></td>
+        <td>2.2.5 (2020-04-22)</td>
+        <td>No</td>
+        <td>—</td>
+        <td>README: TOML 1.0.0-rc.1 support; predates TOML 1.0.0 and 1.1.0.</td>
+      </tr>
+      <tr>
+        <td><a href="https://jsr.io/@std/toml">@std/toml</a></td>
+        <td>1.0.11 (2025-10-07)</td>
+        <td>No 1.1.0 statement</td>
+        <td>—</td>
+        <td>Latest JSR release predates the publication of TOML 1.1.0 (2025-12-18).</td>
+      </tr>
+    </table>
+
+    <h2 id="teptris">Where teptris sits</h2>
+    <p>
+      teptris ships the TOML 1.1.0 grammar as the default on all five
+      surfaces — C, Ruby, Python, Rust and JavaScript — and a strict TOML 1.0
+      mode in every binding: <code>TEPTRIS_OPT_STRICT_TOML_1_0</code> (C,
+      CLI <code>--strict-toml-1-0</code>), <code>strict: :toml_1_0</code>
+      (Ruby), <code>strict_toml_1_0=True</code> (Python),
+      <code>LoadOptions::strict_toml_1_0(true)</code> (Rust),
+      <code>&#123; strictToml10: true &#125;</code> (JavaScript). Under the
+      flag every TOML 1.0 document parses identically and the 1.1-only
+      constructs are rejected with the usual line/column/span error, so an
+      accepted document is portable to a 1.0-only reader.
+    </p>
+    <table class="doc-table">
+      <tr><th>measure</th><th>teptris (engine v{VERSIONS.toml})</th></tr>
+      <tr><td>toml-test 1.1 view</td><td>720/720 (pin 96fd088, 2026-11-07)</td></tr>
+      <tr><td>toml-test 1.0 view</td><td>708/9 — the nine accepts are exactly the 1.1-legalized constructs</td></tr>
+      <tr><td>toml-test 1.0 view, strict 1.0 mode</td><td>717/0</td></tr>
+      <tr><td>default grammar</td><td>TOML 1.1.0 as a strict superset of 1.0</td></tr>
+    </table>
+    <p>
+      The engine sits behind the same API on each runtime —
+      <a href="/docs/teptris-getting-started">C</a>,
+      <a href="/docs/teptris-ruby">Ruby</a>,
+      <a href="/docs/teptris-python">Python</a>,
+      <a href="/docs/teptris-rust">Rust</a>,
+      <a href="/docs/teptris-javascript">JavaScript</a> — and switching from
+      an incumbent is mapped on <a href="/migrate">/migrate</a>. The
+      ecosystem comparison is on <a href="/compare">/compare</a>; the
+      measured race is on <a href="/benchmarks/toml/">TOML benchmarks</a>.
+    </p>
+
+    <h2 id="sources">Sources</h2>
+    <ul>
+      <li><a href="https://toml.io/en/v1.1.0">TOML v1.1.0</a> — published 2025-12-18.</li>
+      <li><a href="https://github.com/toml-lang/toml-test/releases">toml-test releases</a> — v2.0.0 (2025-12-18) made the 1.1 view the default; v2.2.0 (2026-04-30) current.</li>
+      <li><a href="https://github.com/marzer/tomlplusplus/blob/master/CHANGELOG.md">toml++ CHANGELOG</a> and <a href="https://github.com/marzer/tomlplusplus#toml-language-support">README</a>; <a href="https://github.com/cktan/tomlc17">tomlc17</a>; <a href="https://github.com/ToruNiina/toml11">toml11</a>; <a href="https://github.com/cktan/tomlc99">tomlc99</a>; <a href="https://github.com/skystrife/cpptoml">cpptoml</a>.</li>
+      <li><a href="https://github.com/toml-rs/toml/blob/main/crates/toml/CHANGELOG.md">toml crate CHANGELOG</a> and <a href="https://github.com/toml-rs/toml/blob/main/crates/toml_edit/CHANGELOG.md">toml_edit CHANGELOG</a>; crate versions verified on <a href="https://crates.io/crates/toml">crates.io</a>.</li>
+      <li><a href="https://docs.python.org/3.15/library/tomllib.html">tomllib (Python 3.15) docs</a> and <a href="https://docs.python.org/3.15/whatsnew/3.15.html#tomllib">What&rsquo;s New in 3.15</a> (3.15.0 released 2026-10-09); <a href="https://github.com/hukkin/tomli/blob/master/CHANGELOG.md">tomli CHANGELOG</a>; <a href="https://github.com/python-poetry/tomlkit/blob/master/CHANGELOG.md">tomlkit CHANGELOG</a>; <a href="https://github.com/samuelcolvin/rtoml">rtoml</a>; <a href="https://pypi.org/project/toml/">toml</a>.</li>
+      <li><a href="https://github.com/fbernier/tomlrb">tomlrb</a>; <a href="https://github.com/emancu/toml-rb">toml-rb</a>; <a href="https://github.com/kgiszczak/tomlib">tomlib</a>; release dates from the <a href="https://rubygems.org">RubyGems API</a>.</li>
+      <li><a href="https://github.com/squirrelchat/smol-toml/releases/tag/v1.6.0">smol-toml v1.6.0 release</a>; <a href="https://github.com/BinaryMuse/toml-node/blob/main/CHANGELOG.md">toml-node CHANGELOG</a>; <a href="https://www.npmjs.com/package/@ltd/j-toml">@ltd/j-toml</a>; <a href="https://www.npmjs.com/package/@iarna/toml">@iarna/toml</a>; <a href="https://jsr.io/@std/toml">@std/toml</a>; release dates from npm and JSR.</li>
+      <li>teptris: <a href={SITE.githubToml}>leptris/teptris</a> README (<code>toml-test</code> pin 96fd088, 2026-11-07; strict 1.0 readings) and the binding docs on this site.</li>
+    </ul>
+    <p style="margin-top:2rem">
+      <a href="/migrate">Migrate from an incumbent&nbsp;→</a> ·
+      <a href="/compare">Compare per ecosystem&nbsp;→</a> ·
+      <a href="/use-cases">Use cases &amp; used-by&nbsp;→</a> ·
+      <a href="/teptris">teptris&nbsp;→</a> ·
+      <a href="/benchmarks/toml/">TOML benchmarks&nbsp;→</a>
+    </p>
+  </div>
+</BaseLayout>

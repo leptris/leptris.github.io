@@ -1,0 +1,576 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import CodeBlock from '~/components/CodeBlock.astro';
+import Callout from '~/components/Callout.astro';
+import { SITE, VERSIONS } from '~/data/site';
+---
+
+<BaseLayout
+  title="Migrate — leptris"
+  description="Migration quick-starts to teptris from smol-toml (JavaScript), tomllib/tomli/tomlkit (Python), toml/toml_edit (Rust) and tomlrb/tomlib (Ruby): install, API maps, the real differences, and what teptris adds. Facts dated 2026-12-31."
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="sec-label">Migrate</p>
+      <h1 class="sec-title">Coming from another <em>TOML library</em></h1>
+      <p class="sec-lede">
+        teptris ships four bindings shaped after the libraries people already
+        use — <code>tomllib</code>/<code>tomli</code> in Python,
+        <code>tomlib</code> in Ruby, a free-standing value model in Rust, and
+        typed ESM in JavaScript. Switching is usually an install and a call.
+        This page maps the incumbent APIs to teptris, states where the value
+        models differ, and lists what teptris adds once you are there.
+      </p>
+    </div>
+  </section>
+
+  <div class="prose">
+    <h2 id="shape">The shape of a migration</h2>
+    <p>
+      Every teptris binding is a native C extension (or WebAssembly in
+      JavaScript) over libteptris v{VERSIONS.toml}; the API names follow the
+      library each ecosystem already uses. A migration is three steps: install
+      the package, replace the call, and decide whether you want the
+      permissive TOML 1.1.0 default or the strict TOML 1.0 grammar every
+      binding exposes (<code>strict_toml_1_0</code>,
+      <code>&#123; strictToml10: true &#125;</code>,
+      <code>LoadOptions::strict_toml_1_0(true)</code>,
+      <code>strict: :toml_1_0</code>).
+    </p>
+    <p>
+      On every surface the parser accepts TOML 1.1.0 by default — a strict
+      superset of 1.0 — passes the 1.1 view of <code>toml-test</code>
+      (720/720), and emits canonical TOML
+      (<code>parse(emit(d)) == d</code>, emit idempotent). The differences
+      below are the real ones: value models, error shapes, and the document
+      model each incumbent uses.
+    </p>
+    <Callout kind="note">
+      <p>
+        <strong>Dated 2026-12-31.</strong> Incumbent versions and claims on
+        this page were checked on that date against the projects&rsquo;
+        READMEs, changelogs and the npm, PyPI, crates.io, RubyGems and JSR
+        registries. The per-parser TOML 1.1.0 picture lives on the
+        <a href="/toml-1.1">TOML 1.1.0 status matrix</a>; the ecosystem
+        comparison lives on <a href="/compare">/compare</a>.
+      </p>
+    </Callout>
+
+    <h2 id="javascript">JavaScript / TypeScript — from smol-toml</h2>
+    <p>
+      smol-toml 1.9.1 (2026-10-09) is a synchronous, pure-JS parser and
+      serializer with <code>parse</code> and <code>stringify</code>
+      (<a href="https://github.com/squirrelchat/smol-toml">squirrelchat/smol-toml</a>).
+      The teptris package is the same engine as the native bindings compiled
+      to WebAssembly: ESM-only, with one async <code>init()</code>.
+    </p>
+    <CodeBlock
+      lang="bash"
+      title="install"
+      code={`npm uninstall smol-toml
+npm install teptris`}
+    />
+    <CodeBlock
+      lang="ts"
+      title="before → after"
+      code={`// before — smol-toml
+import { parse, stringify } from "smol-toml";
+const doc = parse(src);
+const out = stringify(doc);
+
+// after — teptris
+import { init } from "teptris";
+const teptris = await init();
+const doc = teptris.loads(src);
+const out = teptris.dump(doc);`}
+    />
+    <table class="doc-table">
+      <tr><th>smol-toml</th><th>teptris</th></tr>
+      <tr>
+        <td><code>parse(src)</code></td>
+        <td><code>teptris.loads(src)</code></td>
+      </tr>
+      <tr>
+        <td><code>parse(src, &#123; integersAsBigInt: true &#125;)</code></td>
+        <td><code>teptris.loads(src, &#123; exact: true &#125;)</code> — BigInt integers, Number floats</td>
+      </tr>
+      <tr>
+        <td><code>stringify(obj)</code></td>
+        <td><code>teptris.dump(obj)</code></td>
+      </tr>
+      <tr>
+        <td><code>stringify(obj, &#123; numbersAsFloat: true &#125;)</code></td>
+        <td><code>teptris.dump(obj, &#123; exact: true &#125;)</code></td>
+      </tr>
+      <tr>
+        <td><code>parse</code> + <code>stringify</code> round trip</td>
+        <td><code>teptris.loadsDoc(src)</code> + <code>teptris.dumpDoc(doc)</code> — the retained document, lossless</td>
+      </tr>
+      <tr>
+        <td><code>TomlError</code></td>
+        <td><code>TeptrisError</code> with <code>line</code>, <code>column</code> and the byte-offset <code>span</code></td>
+      </tr>
+    </table>
+    <h3>What changes</h3>
+    <ul>
+      <li>
+        <strong>One async start.</strong> <code>init()</code> is awaited once
+        per process; every call after it is synchronous. The package ships
+        the wasm binary, so one build behaves identically on Node ≥ 20,
+        browsers and bundlers.
+      </li>
+      <li>
+        <strong>Datetimes are strings in the default view.</strong>
+        smol-toml materializes <code>Date</code> / <code>TomlDate</code>
+        objects (or Temporal with <code>useLegacyDate: false</code>, 1.9.0+).
+        teptris <code>loads</code> returns the natural-JSON view — RFC 3339
+        strings, <code>null</code> for <code>nan</code>/<code>inf</code> — and
+        <code>dump</code> re-enters RFC 3339 strings as datetimes.
+      </li>
+      <li>
+        <strong>Exact numeric model.</strong> Both libraries collapse
+        integral floats by default (<code>1.0</code> → <code>1</code>).
+        smol-toml reaches for <code>numbersAsFloat</code> /
+        <code>integersAsBigInt</code>; teptris uses
+        <code>&#123; exact: true &#125;</code> on <code>loads</code> and
+        <code>dump</code>.
+      </li>
+      <li>
+        <strong>TOML 1.1.0 on both sides.</strong> smol-toml has parsed
+        1.1.0 since 1.6.0 (2025-12-22) with no spec-version switch; teptris
+        defaults to 1.1.0 and
+        <code>&#123; strictToml10: true &#125;</code> rejects the 1.1
+        constructs so a document stays readable by a 1.0-only parser.
+      </li>
+    </ul>
+    <h3>What teptris adds</h3>
+    <ul>
+      <li>
+        <strong>Format-preserving edits.</strong>
+        <code>teptris.edit(src, "serve.port", "9090")</code>, or the retained
+        document&rsquo;s <code>setValue</code>, <code>tableSet</code>,
+        <code>tableRemove</code>, <code>arrayAppend</code>,
+        <code>renameKey</code>, <code>removeTable</code> and
+        <code>emitPreserving()</code>.
+      </li>
+      <li>
+        <strong>Tooling on the retained document.</strong>
+        <code>doc.sourcemap()</code>, <code>doc.span(path)</code>,
+        <code>doc.get(path)</code>, and multi-error
+        <code>validate(toml)</code>.
+      </li>
+      <li>
+        <strong>Plans and schemas.</strong> Descriptor plans
+        (<code>planBuild</code>/<code>planWalk</code>) and JSON Schema
+        2020-12 validation (<code>compileSchema</code>).
+      </li>
+      <li>
+        <strong>Measured speed.</strong> Loads 1.7–3.6×, dumps 1.03–2.4×,
+        and the native roundtrip 4.3–17.4× smol-toml&rsquo;s
+        parse+stringify (2026-12-16 CI run;
+        <a href="/benchmarks/toml/">TOML benchmarks&nbsp;→</a>).
+      </li>
+    </ul>
+    <p>
+      Guide: <a href="/docs/teptris-javascript">Teptris — JavaScript/TypeScript</a>
+      · Repo: <a href={SITE.githubTomlTs}>leptris/teptris-ts</a>.
+    </p>
+
+    <h2 id="python">Python — from tomllib / tomli / tomlkit</h2>
+    <p>
+      <code>tomllib</code> is the stdlib parser (Python 3.11+);
+      <code>tomli</code> is its upstream and the backport; <code>tomlkit</code>
+      is the style-preserving pure-Python library. teptris mirrors the
+      <code>tomllib</code>/<code>tomli</code> interface and adds the writer
+      stdlib never shipped, in the <code>tomli_w</code> spirit.
+    </p>
+    <CodeBlock lang="bash" title="install" code={`pip install teptris`} />
+    <CodeBlock
+      lang="python"
+      title="before → after"
+      code={`# before — tomllib (3.11+) or tomli
+import tomllib
+with open("config.toml", "rb") as f:
+    doc = tomllib.load(f)
+
+# after — teptris
+import teptris
+doc = teptris.load("config.toml")   # a path or an open stream
+text = teptris.dumps(doc)           # canonical TOML`}
+    />
+    <table class="doc-table">
+      <tr><th>tomllib / tomli</th><th>tomlkit</th><th>teptris</th></tr>
+      <tr>
+        <td><code>loads(s)</code></td>
+        <td><code>tomlkit.parse(s)</code></td>
+        <td><code>teptris.loads(s)</code></td>
+      </tr>
+      <tr>
+        <td><code>load(fp)</code> (binary)</td>
+        <td><code>tomlkit.load(fp)</code></td>
+        <td><code>teptris.load(fp)</code> — path or stream</td>
+      </tr>
+      <tr>
+        <td><code>TOMLDecodeError</code> — <code>msg</code>, <code>doc</code>, <code>pos</code>, <code>lineno</code>, <code>colno</code></td>
+        <td><code>tomlkit.exceptions.ParseError</code></td>
+        <td><code>teptris.TOMLDecodeError</code> — <code>line</code>, <code>column</code>, <code>span</code></td>
+      </tr>
+      <tr>
+        <td>no writer (pair with <code>tomli_w</code>)</td>
+        <td><code>tomlkit.dumps(doc)</code></td>
+        <td><code>teptris.dumps(obj)</code></td>
+      </tr>
+      <tr>
+        <td>—</td>
+        <td>mutable document: <code>doc["t"]["k"] = v</code>, <code>.unwrap()</code></td>
+        <td>plain dicts; edits via <code>teptris.edit</code> or <code>loads_doc</code> + CST mutators + <code>emit_preserving()</code></td>
+      </tr>
+    </table>
+    <h3>What changes</h3>
+    <ul>
+      <li>
+        <strong>Error attributes.</strong> <code>tomllib</code>/<code>tomli</code>
+        expose <code>lineno</code>/<code>colno</code>; teptris exposes
+        <code>line</code>, <code>column</code> and the byte-offset
+        <code>span</code>. Both subclass <code>ValueError</code>.
+      </li>
+      <li>
+        <strong>Document model.</strong> <code>tomlkit</code> returns a
+        mutable, style-preserving document of items with trivia;
+        <code>teptris.loads</code> returns plain Python objects
+        (dict/list/datetime/date/time). For a style-preserving one-key edit
+        use <code>teptris.edit(src, "serve.port", "9090")</code> — it rewrites
+        only the value bytes — or
+        <code>loads_doc</code> with <code>set_value</code>,
+        <code>table_set</code>, <code>table_remove</code>,
+        <code>array_append</code>, <code>rename_key</code>,
+        <code>remove_table</code> and <code>emit_preserving()</code>.
+      </li>
+      <li>
+        <strong>TOML 1.1.0 timing.</strong> <code>tomllib</code> in Python
+        3.15+ (3.15.0, 2026-10-09) parses TOML 1.1.0; Python 3.11–3.14 is
+        TOML 1.0.0. <code>tomli</code> 2.4.0+ (2026-01-11) is the 1.1 backport
+        for older Pythons; <code>tomlkit</code> 0.15.0+ (2026-05-10) updated
+        its parser to 1.1.0. teptris defaults to 1.1.0;
+        <code>loads(s, strict_toml_1_0=True)</code> rejects the 1.1
+        constructs.
+      </li>
+      <li>
+        <strong>Value contract.</strong> Datetimes follow <code>tomllib</code>:
+        aware/naive <code>datetime</code>, <code>date</code>, <code>time</code>.
+      </li>
+    </ul>
+    <h3>What teptris adds</h3>
+    <ul>
+      <li>
+        <strong>Many-document paths.</strong> <code>loads_batch</code>,
+        <code>loads_lazy</code> (<code>LazyNode</code>), and the retained
+        <code>loads_doc</code>/<code>dumps_doc</code> roundtrip.
+      </li>
+      <li>
+        <strong>Plans and schemas.</strong> <code>teptris.Descriptor</code>
+        planned-key materialization and <code>compile_schema</code> /
+        <code>Schema</code> (JSON Schema 2020-12).
+      </li>
+      <li>
+        <strong>Tooling.</strong> <code>teptris.edit</code>, the CST mutators,
+        <code>Doc.get</code>/<code>sourcemap</code>/<code>span</code>, and
+        multi-error <code>teptris.validate</code>.
+      </li>
+      <li>
+        <strong>Measured speed.</strong> Loads 18–32× <code>tomllib</code>,
+        94–5,092× <code>tomlkit</code>, 1.8–4.6× <code>rtoml</code>; dumps
+        11–32× <code>tomli_w</code>, 17–105× <code>tomlkit</code>, 9/9 vs
+        <code>rtoml</code> (2026-12-16 CI run;
+        <a href="/benchmarks/toml/">TOML benchmarks&nbsp;→</a>).
+      </li>
+    </ul>
+    <p>
+      Guide: <a href="/docs/teptris-python">Teptris — Python</a>
+      · Repo: <a href={SITE.githubTomlPy}>leptris/teptris-py</a>
+      · Package: <a href={SITE.pypiTeptris}>PyPI</a>.
+    </p>
+
+    <h2 id="rust">Rust — from toml / toml_edit</h2>
+    <p>
+      <code>toml</code> is the serde-based decoder and encoder;
+      <code>toml_edit</code> is the format-preserving parser behind it. Both
+      added TOML 1.1 parse support on 2025-12-18
+      (<code>toml</code> 0.9.10, <code>toml_edit</code> 0.24.0), and the
+      crates have carried <code>+spec-1.1.0</code> version metadata since
+      those releases. teptris-rs is a hand-maintained FFI over libteptris
+      with an owned <code>Value</code> model and no serde by design.
+    </p>
+    <CodeBlock
+      lang="bash"
+      title="install"
+      code={`cargo add teptris
+# or with no libteptris on the machine — compiles the vendored snapshot:
+cargo add teptris --features vendored`}
+    />
+    <CodeBlock
+      lang="rust"
+      title="before → after"
+      code={`// before — the toml crate (serde)
+let cfg: Config = toml::from_str(src)?;
+
+// after — teptris (value model)
+use teptris::{loads, dump, Value};
+let v = loads(src.as_bytes())?;
+let port = v.get("port").and_then(Value::as_integer);
+let out = dump(&v)?;`}
+    />
+    <table class="doc-table">
+      <tr><th>toml / toml_edit</th><th>teptris</th></tr>
+      <tr>
+        <td><code>toml::from_str::&lt;T&gt;(s)</code> (serde)</td>
+        <td>no serde — <code>teptris::loads(b"...")</code> returns <code>Value</code></td>
+      </tr>
+      <tr>
+        <td><code>toml::to_string(&amp;v)</code></td>
+        <td><code>teptris::dump(&amp;v)</code> / <code>dump_json_natural(&amp;v)</code></td>
+      </tr>
+      <tr>
+        <td><code>toml_edit::DocumentMut</code> (<code>s.parse::&lt;DocumentMut&gt;()</code>)</td>
+        <td><code>teptris::Document::parse(b"...")</code></td>
+      </tr>
+      <tr>
+        <td><code>doc.to_string()</code></td>
+        <td><code>to_toml_string()</code> / <code>to_toml_string_with(&amp;opts)</code> / <code>emit_preserving()</code></td>
+      </tr>
+      <tr>
+        <td><code>doc["a"]["b"] = value(x)</code></td>
+        <td><code>Document::set_value("a.b", "x")</code>, <code>table_set</code>, <code>table_remove</code>, <code>array_append</code>; <code>edit_scalar(src, "a.b", "x")</code></td>
+      </tr>
+      <tr>
+        <td><code>toml::de::Error</code></td>
+        <td><code>teptris::ParseError</code> — <code>line</code>, <code>column</code>, <code>start_offset</code>/<code>end_offset</code></td>
+      </tr>
+      <tr>
+        <td>—</td>
+        <td><code>Document::get(path)</code>, <code>sourcemap()</code>, <code>span(path)</code>, <code>diagnostics()</code></td>
+      </tr>
+      <tr>
+        <td>—</td>
+        <td><code>LoadOptions::strict_toml_1_0(true)</code>; <code>EmitOptions &#123; string_style: StringStyle::Basic &#125;</code></td>
+      </tr>
+      <tr>
+        <td>—</td>
+        <td><code>Descriptor::build</code> + <code>walk</code> / <code>walk_borrowed</code></td>
+      </tr>
+    </table>
+    <h3>What changes</h3>
+    <ul>
+      <li>
+        <strong>No serde by design.</strong> teptris-rs is dependency-free: it
+        has no derive or <code>Serialize</code>/<code>Deserialize</code>
+        feature. If you need struct mapping, keep the <code>toml</code> crate
+        for that path or map the <code>Value</code> yourself; serde-backed
+        YAML/JSON lives in the <code>yeptris</code> sibling.
+      </li>
+      <li>
+        <strong>Link model.</strong> teptris links libteptris dynamically by
+        default (an installed engine or <code>TEPTRIS_LIB_PATH</code>); the
+        opt-in <code>vendored</code> feature compiles the checked-in engine
+        snapshot statically — no system library and no network at build time.
+      </li>
+      <li>
+        <strong>Formatting preservation.</strong> <code>toml_edit</code>
+        preserves comments and whitespace but documents two losses (dotted-key
+        order and the lack of a trailing newline). teptris&rsquo;s
+        <code>emit_preserving()</code> writes the original bytes back for
+        every statement an edit did not touch — including CRLF — and adds
+        <code>rename_key</code> and <code>remove_table</code>.
+      </li>
+      <li>
+        <strong>TOML 1.1.0 on all three.</strong> <code>toml</code>
+        0.9.10+/1.x, <code>toml_edit</code> 0.24.0+, and teptris by default;
+        <code>LoadOptions::strict_toml_1_0(true)</code> takes teptris to the
+        1.0 grammar.
+      </li>
+    </ul>
+    <h3>What teptris adds</h3>
+    <ul>
+      <li>
+        <strong>Source maps and paths.</strong> <code>Document::sourcemap()</code>
+        and <code>Document::span(path)</code> (byte spans per statement),
+        <code>Document::get(path)</code> for TOML paths.
+      </li>
+      <li>
+        <strong>Multi-error diagnostics.</strong>
+        <code>diagnostics(&amp;bytes)</code> returns every confirmed error in
+        source order; <code>loads</code> keeps raising the first.
+      </li>
+      <li>
+        <strong>CST edits and plans.</strong> <code>edit_scalar</code>,
+        <code>set_value</code>, <code>table_set</code>,
+        <code>table_remove</code>, <code>array_append</code>,
+        <code>rename_key</code>, <code>remove_table</code>,
+        <code>emit_preserving()</code>; descriptor plans with owned and
+        borrowed walks.
+      </li>
+      <li>
+        <strong>Measured speed.</strong> Loads 9/9, 2.2–10.9×; roundtrip 9/9,
+        3.0–13.8×; dumps 9/9, 1.7–20.7× the <code>toml</code> crate 1.2.3
+        (2026-12-16 CI run;
+        <a href="/benchmarks/toml/">TOML benchmarks&nbsp;→</a>).
+      </li>
+    </ul>
+    <p>
+      Guide: <a href="/docs/teptris-rust">Teptris — Rust</a>
+      · Repo: <a href={SITE.githubTomlRs}>leptris/teptris-rs</a>.
+    </p>
+
+    <h2 id="ruby">Ruby — from tomlrb / tomlib</h2>
+    <p>
+      <code>tomlib</code> 0.7.3 (2024-11-29) is the tomlc99-backed native
+      extension whose API teptris mirrors; <code>tomlrb</code> 3.0.0
+      (2026-10-15) is a pure-Ruby TOML 1.1/1.0 parser; <code>toml-rb</code>
+      6.1.0 (2026-12-06) is a pure-Ruby TOML 1.1.0 parser and dumper.
+    </p>
+    <CodeBlock
+      lang="bash"
+      title="install"
+      code={`bundle add teptris      # or: gem install teptris`}
+    />
+    <CodeBlock
+      lang="ruby"
+      title="before → after"
+      code={`# before — tomlrb / tomlib / toml-rb
+require "tomlrb"
+doc = Tomlrb.load_file("config.toml")
+
+# after — teptris
+require "teptris"
+doc = Teptris::TOML.load_file("config.toml")
+out = Teptris::TOML.dump(doc)`}
+    />
+    <table class="doc-table">
+      <tr><th>tomlrb / tomlib / toml-rb</th><th>teptris</th></tr>
+      <tr>
+        <td><code>Tomlrb.parse(src)</code> / <code>Tomlib.load(src)</code> / <code>TomlRB.parse(src)</code></td>
+        <td><code>Teptris::TOML.load(src)</code></td>
+      </tr>
+      <tr>
+        <td><code>Tomlrb.load_file(path)</code> / <code>TomlRB.load_file(path)</code></td>
+        <td><code>Teptris::TOML.load_file(path)</code></td>
+      </tr>
+      <tr>
+        <td><code>Tomlrb.parse(src, symbolize_keys: true)</code> / <code>TomlRB.parse(src, symbolize_keys: true)</code></td>
+        <td>no option — String keys (the tomlib contract)</td>
+      </tr>
+      <tr>
+        <td><code>Tomlrb.parse(src, version: "1.0")</code></td>
+        <td><code>Teptris::TOML.load(src, strict: :toml_1_0)</code></td>
+      </tr>
+      <tr>
+        <td><code>Tomlib.dump(hash)</code> / <code>TomlRB.dump(hash)</code></td>
+        <td><code>Teptris::TOML.dump(hash)</code></td>
+      </tr>
+      <tr>
+        <td><code>Tomlrb::ParseError</code> (line and column)</td>
+        <td><code>Teptris::ParseError</code> — <code>line</code>, <code>column</code>, <code>span</code></td>
+      </tr>
+      <tr>
+        <td>—</td>
+        <td><code>dump_json_natural</code>, <code>load_doc</code>/<code>dump_doc</code>, <code>edit</code>, <code>load_batch</code>, <code>load_files</code>, <code>load_lazy</code>, <code>load_schema</code>, <code>validate</code></td>
+      </tr>
+    </table>
+    <h3>What changes</h3>
+    <ul>
+      <li>
+        <strong>Value contract.</strong> teptris follows
+        <code>tomlib</code>: offset and local datetimes become
+        <code>Time</code>, local dates become <code>Date</code>, and local
+        times stay <code>String</code>. <code>tomlrb</code> returns its own
+        <code>Tomlrb::LocalDateTime</code>/<code>LocalDate</code>/<code>LocalTime</code>
+        objects; <code>toml-rb</code> returns <code>TomlRB::LocalDateTime</code>
+        / <code>LocalDate</code> / <code>LocalTime</code> (Time subclasses
+        since 5.0.0). Code that reads a local time expecting an object gets a
+        string.
+      </li>
+      <li>
+        <strong>Writers.</strong> <code>tomlrb</code> has no dumper;
+        <code>tomlib</code> has <code>Tomlib.dump</code> and
+        <code>toml-rb</code> has <code>TomlRB.dump</code>. teptris has
+        <code>Teptris::TOML.dump</code> — canonical TOML through the C
+        emitter — on every binding.
+      </li>
+      <li>
+        <strong>TOML 1.1.0 timing.</strong> <code>tomlrb</code> 3.0.0+
+        defaults to 1.1 with <code>version: "1.0"</code> as the opt-out;
+        <code>toml-rb</code> 6.x reads 1.1.0 and has no spec-version switch;
+        <code>tomlib</code> 0.7.3 is TOML 1.0. teptris defaults to 1.1.0 and
+        <code>strict: :toml_1_0</code> selects the strict 1.0 grammar.
+      </li>
+      <li>
+        <strong>Platform.</strong> <code>tomlrb</code> and
+        <code>toml-rb</code> are pure Ruby (JRuby and TruffleRuby included);
+        teptris is a native C extension — a prebuilt platform gem where one
+        exists, otherwise the source gem compiles the vendored engine and
+        fails loudly without a compiler. On JRuby <code>gem install teptris</code>
+        succeeds and <code>require "teptris"</code> raises the documented
+        <code>LoadError</code>.
+      </li>
+    </ul>
+    <h3>What teptris adds</h3>
+    <ul>
+      <li>
+        <strong>Format-preserving edits.</strong> <code>teptris.edit</code>,
+        or <code>load_doc</code> with <code>set_value</code>,
+        <code>table_set</code>, <code>table_remove</code>,
+        <code>array_append</code>, <code>rename_key</code>,
+        <code>remove_table</code>, <code>dump_preserving</code> /
+        <code>emit_preserving</code>.
+      </li>
+      <li>
+        <strong>Tooling.</strong> <code>doc.sourcemap</code>,
+        <code>doc.span(path)</code>, <code>doc.get(path)</code>, and
+        multi-error <code>Teptris::TOML.validate</code>.
+      </li>
+      <li>
+        <strong>Batch, lazy, plans and schemas.</strong>
+        <code>load_batch</code>, <code>load_lazy</code>/<code>load_lazy_batch</code>,
+        <code>Teptris::Descriptor</code>, <code>Teptris::Schema</code>
+        (JSON Schema 2020-12), Ractor-safe, and GVL-free parsing.
+      </li>
+      <li>
+        <strong>Measured speed.</strong> Loads 3.3–1,393× <code>tomlib</code>
+        and 3.3–11.2× <code>toml-rb</code>; dumps 6.5–14.8×
+        <code>Tomlib.dump</code>; retained roundtrip 10.9–3,638×
+        <code>tomlib</code> (2026-12-16 CI run;
+        <a href="/benchmarks/toml/">TOML benchmarks&nbsp;→</a>).
+      </li>
+    </ul>
+    <p>
+      Guide: <a href="/docs/teptris-ruby">Teptris — Ruby</a>
+      · Repo: <a href={SITE.githubTomlRuby}>leptris/teptris-ruby</a>
+      · Gem: <a href={SITE.rubygemsTeptris}>RubyGems</a>.
+    </p>
+
+    <h2 id="common">What every surface keeps</h2>
+    <table class="doc-table">
+      <tr><th>property</th><th>on every teptris binding</th></tr>
+      <tr><td>TOML grammar</td><td>1.1.0 by default (strict superset of 1.0); strict TOML 1.0 mode per parse</td></tr>
+      <tr><td>Conformance</td><td>720/720 on the 1.1 view of <code>toml-test</code> (pin 96fd088); the 1.0 view reads 708/9 — the nine accepts are the 1.1-legalized constructs; strict 1.0 mode reads 717/0</td></tr>
+      <tr><td>Emitter</td><td>one canonical emitter: <code>parse(emit(d)) == d</code>, emit idempotent</td></tr>
+      <tr><td>Engine</td><td>the same C99 core behind C, Ruby, Python, Rust and JavaScript</td></tr>
+      <tr><td>Schema validation</td><td>JSON Schema 2020-12, 1789/1789 on the official suite — <a href="/docs/teptris-schema">Teptris — schema validation</a></td></tr>
+      <tr><td>Tooling</td><td>source-map spans, multi-error diagnostics, CST edits (the method names differ per binding; the semantics do not)</td></tr>
+    </table>
+    <p>
+      The C surface is <a href="/docs/teptris-getting-started">libteptris
+      directly</a>. For where each incumbent sits on TOML 1.1.0 see the
+      <a href="/toml-1.1">status matrix</a>; for what each ecosystem uses
+      today see <a href="/compare">/compare</a>; for who builds with the
+      engines see <a href="/use-cases#used-by">/use-cases</a>.
+    </p>
+    <p style="margin-top:2rem">
+      <a href="/compare">Compare per ecosystem&nbsp;→</a> ·
+      <a href="/toml-1.1">TOML 1.1.0 status matrix&nbsp;→</a> ·
+      <a href="/use-cases">Use cases &amp; used-by&nbsp;→</a> ·
+      <a href="/benchmarks/toml/">TOML benchmarks&nbsp;→</a> ·
+      <a href={`${SITE.githubToml}`}>teptris on GitHub&nbsp;→</a>
+    </p>
+  </div>
+</BaseLayout>
