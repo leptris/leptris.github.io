@@ -70,6 +70,7 @@ export const NAV: NavEntry[] = [
   { href: '/use-cases', label: 'Use cases' },
   { href: '/teptris', label: 'Teptris' },
   { href: '/yeptris', label: 'Yeptris' },
+  { href: '/compare', label: 'Compare' },
   { href: '/docs', label: 'Docs' },
   { href: '/benchmarks', label: 'Benchmarks' },
   { href: '/blog', label: 'Blog' },

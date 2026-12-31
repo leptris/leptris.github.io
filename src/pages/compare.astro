@@ -1,0 +1,120 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import { SITE } from '~/data/site';
+---
+
+<BaseLayout
+  title="Compare — leptris"
+  description="How the leptris engines compare with the field in each ecosystem: teptris for TOML against toml-rs/toml_edit, smol-toml, tomlkit, tomllib, rtoml, tomlrb and tomlib; yeptris for YAML against libyaml, rapidyaml and Psych; leptris for XML against libxml2, pugixml and Nokogiri — with what we claim, what we do not, and links to the measured evidence."
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="sec-label">Compare</p>
+      <h1 class="sec-title">The field, <em>per ecosystem</em></h1>
+      <p class="sec-lede">
+        Every format already has good libraries. This page says, per
+        ecosystem, which ones people use today and what the leptris engine
+        adds — and, just as plainly, what it does not do. The measured
+        evidence lives on the <a href="/benchmarks">benchmark pages</a>, not
+        in this prose.
+      </p>
+    </div>
+  </section>
+
+  <div class="prose">
+    <h2>TOML — teptris</h2>
+    <p>
+      TOML 1.1.0 was published on 2025-12-18: newlines and trailing commas
+      in inline tables, the <code>\e</code> and <code>\xHH</code> escapes, and
+      optional seconds. teptris is one C99 engine behind all five surfaces and
+      passes the 1.1 view of <code>toml-test</code> (720/720). Beyond parse
+      and emit, the engine owns the faces the ecosystem is still assembling
+      per language: format-preserving CST edits, a statement source map,
+      multi-error diagnostics, node statement spans, one path grammar, and
+      JSON Schema 2020-12 validation.
+    </p>
+    <table class="doc-table">
+      <tr><th>ecosystem</th><th>common choices</th><th>what teptris adds</th></tr>
+      <tr>
+        <td>C / C++</td>
+        <td>toml++ v3.5.x, tomlc17, tomlc99, toml11, cpptoml</td>
+        <td class="note">the same engine the four language bindings ride; format-preserving edits, diagnostics, schema validation and one C ABI. <a href="/benchmarks/toml/">C benchmarks&nbsp;→</a></td>
+      </tr>
+      <tr>
+        <td>Rust</td>
+        <td>toml 1.2.x with toml_edit 0.25.x (the serde-based default)</td>
+        <td class="note">a zero-dependency value model over the engine — no serde in the runtime graph by design (yeptris is the serde-backed sibling) — with engine-level CST edits, source maps, diagnostics and schema validation. <a href="/benchmarks/toml/">Rust benchmarks&nbsp;→</a></td>
+      </tr>
+      <tr>
+        <td>Python</td>
+        <td>tomllib (stdlib), tomli, tomlkit, rtoml, toml</td>
+        <td class="note">the tomllib-shaped API plus error spans, batch and lazy paths, native-document roundtrip, CST edits, diagnostics and schema validation, in version-specific wheels (cp310–cp314 and free-threaded). <a href="/benchmarks/toml/">Python benchmarks&nbsp;→</a></td>
+      </tr>
+      <tr>
+        <td>Ruby</td>
+        <td>tomlrb, tomlib, toml-rb</td>
+        <td class="note">tomlib-shaped API over the engine: spans, CST edits (<code>rename_key</code>, <code>remove_table</code>), <code>Doc#get</code>, batch and lazy loading, schema plans; a prebuilt platform gem or a loudly-compiled source gem. <a href="/benchmarks/toml/">Ruby benchmarks&nbsp;→</a></td>
+      </tr>
+      <tr>
+        <td>JavaScript / TypeScript</td>
+        <td>smol-toml, @iarna/toml, @ltd/j-toml, toml, @std/toml</td>
+        <td class="note">WebAssembly, so one build behaves identically on every platform; an exact numeric model (<code>exact</code>: BigInt integers, float-preserving dump); <code>loadsDoc</code>/<code>dumpDoc</code> without host objects; CST edits, diagnostics and <code>doc.get</code>. <a href="/benchmarks/toml/">JavaScript benchmarks&nbsp;→</a></td>
+      </tr>
+    </table>
+
+    <h2>YAML and JSON — yeptris</h2>
+    <p>
+      yeptris is the YAML 1.2 engine with a libyaml/Psych-compatible 1.1
+      lenient mode and JSON faces over the same core. It is measured against
+      libyaml and rapidyaml in C, and through its bindings against the
+      language defaults.
+      <a href="/benchmarks/yaml/">YAML benchmarks&nbsp;→</a>
+    </p>
+
+    <h2>XML, XPath, XSLT and HTML — leptris</h2>
+    <p>
+      libleptris is the XML 1.0 parser, W3C-conformant XPath 1.0 engine, XSLT
+      and WHATWG HTML engine with hard memory bounds and zero required
+      dependencies, measured against libxml2 and pugixml in C, Nokogiri and Ox
+      in Ruby, lxml and ElementTree in Python, and fast-xml-parser in
+      JavaScript. The leptris gem is Nokogiri-compatible.
+      <a href="/benchmarks/xml/">XML benchmarks&nbsp;→</a>
+    </p>
+
+    <h2>What we do not claim</h2>
+    <ul>
+      <li>
+        <strong>Independent third-party tables.</strong> The toml++ project's
+        own benchmark page lists toml++, tomlc17, smol-toml, toml-rs, rtoml
+        and tomllib; it does not measure teptris. Our numbers are published on
+        this site with their harnesses and versions
+        (<a href="/benchmarks/methodology/">methodology&nbsp;→</a>) and the
+        comparison corpus is the shared <code>serialbench</code> board.
+      </li>
+      <li>
+        <strong>Serde in Rust.</strong> teptris-rs is a value model without
+        serde by design. Teams that need serde-backed YAML/JSON use yeptris.
+      </li>
+      <li>
+        <strong>Dict-shaped JS dumps at the boundary.</strong> Dumping a host
+        object the library did not build crosses the wasm boundary once per
+        dump; the fast reserialize path is the native document
+        (<code>loadsDoc</code> / <code>dumpDoc</code>), which wins its
+        cells.
+      </li>
+      <li>
+        <strong>JRuby.</strong> teptris is a native C extension and ships no
+        pure-Ruby or Java face; on JRuby <code>gem install teptris</code>
+        succeeds and <code>require "teptris"</code> raises the documented
+        <code>LoadError</code>.
+      </li>
+    </ul>
+
+    <p style="margin-top:2rem">
+      <a href="/use-cases">Who builds with the engines&nbsp;→</a> ·
+      <a href="/benchmarks">Benchmarks&nbsp;→</a> ·
+      <a href="/docs">Docs&nbsp;→</a> ·
+      <a href={SITE.githubToml}>teptris on GitHub&nbsp;→</a>
+    </p>
+  </div>
+</BaseLayout>
