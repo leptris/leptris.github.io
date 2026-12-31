@@ -1,0 +1,234 @@
+---
+import BaseLayout from '~/components/BaseLayout.astro';
+import { SITE, VERSIONS } from '~/data/site';
+
+const audiences = [
+  {
+    tag: 'application teams',
+    title: 'Replacing libxml2, Nokogiri, or lxml',
+    body:
+      'Drop-in shaped surfaces: the leptris Ruby gem mirrors Nokogiri, the Python package mirrors lxml, and the C API keeps the classic DOM, SAX, and pull models. Same conformance bar, no incumbent CVE queue.',
+    href: '/docs',
+    link: 'Pick a binding',
+  },
+  {
+    tag: 'security & platform',
+    title: 'Hard bounds for untrusted XML',
+    body:
+      'A C99 core with hard memory bounds and zero required dependencies: no entity expansion surprises, sanitizer lanes (ASan, TSan) and a nightly fuzzer in CI, per-release build manifests with reproducible hashes.',
+    href: '/docs/internals',
+    link: 'Memory model & ABI',
+  },
+  {
+    tag: 'standards & publishing',
+    title: 'Validation and transformation at scale',
+    body:
+      'XSD 1.0/1.1, RelaxNG, Schematron, DTD, XSLT 3.0, XPath 1.0 (438/438 W3C), XInclude and C14N in one engine — the full stack a standards publisher needs to validate, transform, and sign documents.',
+    href: '/docs/leptris-schema',
+    link: 'Schema surfaces',
+  },
+  {
+    tag: 'data & configuration',
+    title: 'YAML, TOML and JSON with the same discipline',
+    body:
+      'The siblings share the engine philosophy: yeptris for YAML 1.2 and JSON, teptris for TOML 1.0 — same conformance-first, zero-dependency, lockstep runtime releases.',
+    href: '/yeptris',
+    link: 'Yeptris',
+  },
+  {
+    tag: 'AI & agent tooling',
+    title: 'Deterministic parsing for machines',
+    body:
+      'Byte-exact serialization, deterministic error positions, WASM builds for sandboxed JavaScript runtimes, and a CLI that pipes — predictable document semantics for agents and automated pipelines.',
+    href: '/docs/leptris-javascript',
+    link: 'JavaScript / WASM',
+  },
+  {
+    tag: 'embedded & edge',
+    title: 'One static library, every runtime',
+    body:
+      'No required runtime dependencies: link the C library, use the prebuilt platform gems, the abi3 Python wheels, the Rust crate, or the WebAssembly package. One engine, four bindings, same numbers everywhere.',
+    href: '/docs/getting-started',
+    link: 'Build & link',
+  },
+];
+
+const useCases = [
+  {
+    cls: 'feat-speed',
+    big: 'XSLT <small>libxslt 205/205</small>',
+    title: 'Standards & regulatory publishing',
+    body:
+      'Validate ISO/IEC, IEEE, and RFC XML against XSD 1.1, Schematron, and RelaxNG, then transform with XSLT 3.0 — the pipeline behind standards bodies and their toolchains, from one C engine.',
+  },
+  {
+    cls: 'feat-bound sage',
+    big: 'zero<small> required dependencies</small>',
+    title: 'Safe ingestion of untrusted XML',
+    body:
+      'Hard memory bounds, bounded entity handling, libxml2-parity recover mode for malformed input, and strict lanes that reject what the specs forbid — with the same answers across every binding.',
+  },
+  {
+    cls: 'feat-conform',
+    big: '438/438<small> W3C XPath 1.0</small>',
+    title: 'Drop-in acceleration',
+    body:
+      'Swap the parser behind Nokogiri- or lxml-shaped APIs. The Ruby gem, Python package, Rust crate, and WASM build ride the same engine release in lockstep.',
+  },
+  {
+    cls: 'feat-compact',
+    big: '1555/1555<small> WHATWG html5lib</small>',
+    title: 'HTML at the same bar',
+    body:
+      'WHATWG-conformant HTML parsing (tree and verdict) through the same engine, for feed readers, sanitizers, and migration tools that need real HTML semantics.',
+  },
+  {
+    cls: 'feat-sax',
+    big: 'DOM · SAX · pull<small> one engine</small>',
+    title: 'Streams, feeds, and large documents',
+    body:
+      'Event-driven SAX and StAX-style pull for documents too large for a tree, with xml:space and whitespace rules matching the DOM lanes — plus XInclude, C14N, and XML Catalog resolution.',
+  },
+  {
+    cls: 'feat-bindings',
+    big: 'C · Ruby · Python · <small>Rust · JS</small>',
+    title: 'Configuration and data interchange',
+    body:
+      'Reach for yeptris (YAML 1.2 / JSON) and teptris (TOML 1.0) when the document is configuration: the same bounded C core, the same lockstep releases across five runtimes.',
+  },
+  {
+    cls: 'feat-cli',
+    big: 'CLI<small> pipes and scripts</small>',
+    title: 'Command-line pipelines',
+    body:
+      'Parse, query with XPath, format, and convert from the leptris CLI — JSON, XML, and text output modes, man pages, and shell completions for scripts and CI jobs.',
+  },
+];
+
+const steps = [
+  {
+    n: '01',
+    tag: 'evaluate',
+    title: 'Benchmark the race',
+    body: 'Read the published serialbench and per-language benchmark ledgers — every figure reproduces from the open harness, interleaved medians, pinned competitors.',
+    href: '/benchmarks',
+    link: 'See the benchmarks',
+  },
+  {
+    n: '02',
+    tag: 'integrate',
+    title: 'Choose your surface',
+    body: 'Link libleptris from C, install the Ruby gem, Python package, Rust crate, or JavaScript package — or use the CLI. The bindings mirror the idioms of the libraries you already use.',
+    href: '/docs',
+    link: 'Start with the docs',
+  },
+  {
+    n: '03',
+    tag: 'govern',
+    title: 'Track manifests and releases',
+    body: 'Every engine release ships a build manifest with hashes per platform and the live binding pins; runtimes release in lockstep on patch cadence, with CHANGELOG entries and conformance figures.',
+    href: '/changelog',
+    link: 'Read the changelog',
+  },
+];
+---
+
+<BaseLayout
+  title="Use cases — leptris"
+  description="Who leptris is for and what it replaces: teams replacing libxml2, Nokogiri, or lxml; security and platform teams needing hard memory bounds; standards bodies running XSD, Schematron, and XSLT 3.0 pipelines; configuration pipelines with yeptris and teptris."
+>
+  <section class="page-head">
+    <div class="wrap">
+      <p class="sec-label">Use cases</p>
+      <h1 class="sec-title">Built for teams who <em>own</em> the document pipeline</h1>
+      <p class="sec-lede">
+        leptris is one C99 XML engine with hard memory bounds — and four runtime
+        bindings on top of it. It is for the people who parse, validate, and
+        transform the documents their business depends on, and who are tired of
+        choosing between conformance, speed, and safety.
+      </p>
+    </div>
+  </section>
+
+  <!-- ————— audiences ————— -->
+  <section class="sec" id="audiences">
+    <div class="wrap">
+      <p class="sec-label reveal" data-num="01">Audiences</p>
+      <h2 class="sec-title reveal">Who it&rsquo;s <em>for</em></h2>
+      <p class="sec-lede reveal" data-d="1">
+        Six kinds of teams adopt leptris — each with a different first question,
+        and a direct path to the answer.
+      </p>
+      <div class="card-grid" style="margin-top:2rem">
+        {audiences.map((a) => (
+          <a class="card" href={a.href}>
+            <span class="card-tag">{a.tag}</span>
+            <h3>{a.title} <span class="arrow">→</span></h3>
+            <p>{a.body}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ————— use cases ————— -->
+  <section class="sec-alt sec-tint-periwinkle" id="use-cases">
+    <div class="wrap">
+      <p class="sec-label reveal" data-num="02">Use cases</p>
+      <h2 class="sec-title reveal">What you build with <em>it</em></h2>
+      <p class="sec-lede reveal" data-d="1">
+        The same engine serves standards publishing, untrusted-input ingestion,
+        configuration handling, and embedded runtimes — proven on the suites
+        each domain answers to.
+      </p>
+      <div class="feat-grid">
+        {useCases.map((u, i) => (
+          <div class={`feat ${u.cls} reveal`} data-d={i % 3}>
+            <span class="big" set:html={u.big} />
+            <h3>{u.title}</h3>
+            <p>{u.body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ————— adoption ————— -->
+  <section class="sec" id="adoption">
+    <div class="wrap">
+      <p class="sec-label reveal" data-num="03">Adoption</p>
+      <h2 class="sec-title reveal">How teams <em>move</em></h2>
+      <p class="sec-lede reveal" data-d="1">
+        Evaluate against the same numbers we publish, integrate through the
+        binding that fits, then govern with manifests and lockstep releases.
+      </p>
+      <div class="card-grid" style="margin-top:2rem">
+        {steps.map((s) => (
+          <a class="card" href={s.href}>
+            <span class="card-tag">{s.tag}</span>
+            <h3><span class="num">{s.n}</span>{s.title} <span class="arrow">→</span></h3>
+            <p>{s.body}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ————— cta ————— -->
+  <section class="cta">
+    <div class="cta-inner">
+      <h2>Fast as hares, <em>contained as a circle</em></h2>
+      <p>
+        One engine, every runtime: libleptris v{VERSIONS.lib}, the Ruby gem
+        v{VERSIONS.gem}, the Python package v{VERSIONS.py}, the Rust crate
+        v{VERSIONS.rs}, and the JavaScript package v{VERSIONS.js}.
+      </p>
+      <span class="quick">gem install leptris &nbsp;·&nbsp; pip install leptris &nbsp;·&nbsp; npm install leptris &nbsp;·&nbsp; cargo add leptris</span>
+      <div class="hero-actions" style="justify-content:center;margin-top:2rem">
+        <a class="btn solid" href="/docs">Read the docs</a>
+        <a class="btn" href="/benchmarks">See the benchmarks</a>
+        <a class="btn" href={SITE.githubC}>GitHub</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
