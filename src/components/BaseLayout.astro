@@ -8,17 +8,34 @@ interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  jsonLd?: Record<string, unknown>[];
 }
 
 const {
   title = SITE.title,
   description = SITE.description,
   ogImage = '/logo-leptris_icon-light.png',
+  jsonLd = [],
 } = Astro.props;
 
 const is404 = Astro.url.pathname === '/404' || Astro.url.pathname === '/404/';
 const canonical = new URL(Astro.url.pathname, SITE.url);
 const ogImageURL = new URL(ogImage, SITE.url);
+
+/* Structured data: the WebSite node rides every page; pages may append
+ * their own nodes (BlogPosting, BreadcrumbList) through the jsonLd prop.
+ * `<` is escaped so no string value can close the script element. */
+const websiteLd: Record<string, unknown> = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  '@id': `${SITE.url}/#website`,
+  name: SITE.name,
+  url: SITE.url,
+  description: SITE.description,
+};
+const jsonLdBlocks = [websiteLd, ...jsonLd];
+const serializeLd = (block: Record<string, unknown>) =>
+  JSON.stringify(block).replace(/</g, '\\u003c');
 ---
 
 <!doctype html>
@@ -46,6 +63,9 @@ const ogImageURL = new URL(ogImage, SITE.url);
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="generator" content={Astro.generator} />
+    {jsonLdBlocks.map((block) => (
+      <script type="application/ld+json" set:html={serializeLd(block)} />
+    ))}
 
     <script is:inline>
       (function () {
