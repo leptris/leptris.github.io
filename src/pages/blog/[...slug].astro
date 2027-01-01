@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '~/components/BaseLayout.astro';
+import { SITE } from '~/data/site';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog');
@@ -17,11 +18,61 @@ const dateStr = post.data.pubDate.toLocaleDateString('en-US', {
   month: 'long',
   day: 'numeric',
 });
+
+/* Structured data for the post: BlogPosting + BreadcrumbList (the
+ * WebSite node comes from BaseLayout). The front-matter date is a
+ * date, so datePublished is anchored at midnight UTC with an explicit
+ * +00:00 offset. */
+const canonicalURL = new URL(Astro.url.pathname, SITE.url).href;
+const dateISO = `${post.data.pubDate.toISOString().slice(0, 10)}T00:00:00+00:00`;
+const imageURL = new URL('/logo-leptris_icon-light.png', SITE.url).href;
+const blogURL = new URL('/blog/', SITE.url).href;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    '@id': `${canonicalURL}#article`,
+    headline: post.data.title,
+    description: post.data.description,
+    datePublished: dateISO,
+    dateModified: dateISO,
+    inLanguage: 'en',
+    url: canonicalURL,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalURL },
+    author: {
+      '@type': 'Organization',
+      name: post.data.author,
+      url: SITE.githubOrg,
+      sameAs: [SITE.githubOrg],
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'leptris',
+      url: SITE.url,
+      logo: { '@type': 'ImageObject', url: imageURL },
+    },
+    image: imageURL,
+    keywords: post.data.tags.join(', '),
+    articleSection: 'Blog',
+    isPartOf: { '@type': 'Blog', '@id': blogURL },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Blog', item: blogURL },
+      { '@type': 'ListItem', position: 3, name: post.data.title, item: canonicalURL },
+    ],
+  },
+];
 ---
 
 <BaseLayout
   title={`${post.data.title} — leptris blog`}
   description={post.data.description}
+  jsonLd={jsonLd}
 >
   <section class="page-head">
     <div class="wrap">

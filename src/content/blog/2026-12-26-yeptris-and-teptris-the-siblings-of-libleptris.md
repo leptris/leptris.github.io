@@ -1,6 +1,6 @@
 ---
 title: 'yeptris and teptris — the siblings of libleptris'
-description: 'libleptris has two siblings: yeptris parses YAML 1.2, JSON and CBOR, teptris parses TOML 1.1 — both C engines with the same contract as libleptris, both with Ruby, Python, Rust and JavaScript bindings released in lockstep. What each one is, what each one measures, and where the guides live.'
+description: 'Two C engines join libleptris: yeptris for YAML 1.2, JSON and CBOR; teptris for TOML 1.1. Each ships Ruby, Python, Rust and JavaScript bindings.'
 pubDate: 2026-12-26
 author: 'the leptris team'
 tags: ['yaml', 'toml', 'family']
@@ -11,8 +11,8 @@ W3C-conformant XPath 1.0 engine and a SAX feed. Two engines of the same
 family answer the other two formats a configuration file is usually written
 in — **yeptris** for YAML, and **teptris** for TOML.
 
-All three keep the same contract, and that is the point of calling them a
-family. Each engine is written in C with zero required runtime
+Why call them a family? All three keep the same contract, and that is the
+point. Each engine is written in C with zero required runtime
 dependencies; each exposes a stable C ABI over opaque handles; and each is
 delivered by the same four bindings — a Ruby gem, a Python package, a Rust
 crate and a JavaScript package — living in their own repositories and

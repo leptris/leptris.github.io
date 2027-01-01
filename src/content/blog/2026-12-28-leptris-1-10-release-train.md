@@ -1,6 +1,6 @@
 ---
 title: 'Leptris 1.10.0–1.10.19: fast parse lane by default, libxml2 parity, Ractor-safe XSLT'
-description: 'Twenty engine releases in thirteen days made the page-loop parser the default lane, taught recover mode to answer exactly like libxml2, took XSLT from a pattern-matching hang to ahead of libxslt, and closed the memory-safety bugs the nightly fuzzer and Ruby Ractors found. One post for the whole 1.10 train, with the evidence and the per-version record.'
+description: 'Twenty engine releases in thirteen days made the page-loop parser the default, matched libxml2 in recover mode, and sped XSLT past libxslt.'
 pubDate: 2026-12-28
 author: 'the leptris team'
 tags: ['release', 'parser', 'performance', 'xslt', 'safety', 'conformance']
@@ -14,15 +14,15 @@ exactly the way libxml2 fails, and had the memory-safety bugs shaken out of
 it that only a fuzzer or a Ractor pool can reach.
 
 This post is the whole train in one place: what it achieved, the evidence as
-it was measured, which behaviour changed under you, and the per-version
-record with a link for each.
+it was measured, which behaviour changed under you, and each release's
+record with a link.
 
 ## The fast parse lane becomes the default
 
 The 1.9 wave built a new parser behind a flag. 1.10.0 made it the lane every
-user gets. Nothing in your code changes: the public headers are
-byte-identical, handles stay stable for the document's lifetime, and the
-whole suite passes unmodified.
+user gets. What does that change for you? Nothing in your code: the public
+headers are byte-identical, handles stay stable for the document's lifetime,
+and the whole suite passes unmodified.
 
 The design is a flat-page contract. Every child-bearing node carries its two
 tree edges at fixed offsets — `+8` parent, `+12` next-sibling — so a walker
@@ -285,7 +285,7 @@ fix in the train, including the ones below.
 ## The per-version record
 
 Every version in the span, in order, with the date it shipped and the change
-that defines it. The per-version detail lives in
+that defines it. Each release's own record lives in
 [the changelog](/changelog); the posts that used to sit at these URLs are
 folded into the sections above.
 
